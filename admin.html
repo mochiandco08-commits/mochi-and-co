@@ -57,7 +57,7 @@ async function prods(){
     return `<div class="c ${x.category!='hamper'&&x.stock<=x.low_stock_at?'low':''}"><b>${esc(x.name)}</b> <small>${x.category}${x.season?' · '+esc(x.season):''}${x.category!='hamper'&&x.stock<=x.low_stock_at?' · LOW STOCK':''}</small><br>
     Price <input class="p" type="number" value="${x.price}"> Sale <input class="sp" type="number" value="${x.sale_price??''}"> Cost <input class="co" type="number" value="${k??''}"> Stock <input class="s" type="number" value="${x.stock}"><br>
     <label><input class="pb" type="checkbox" ${x.published?'checked':''}> live</label> <small>${k!=null?'Margin '+R(x.price-k)+' ('+Math.round((x.price-k)/x.price*100)+'%)':'Add a cost to see margin'}</small><br>
-    <button data-s="${x.id}">Save</button>${x.category=='hamper'?` <button class="t" data-h="${x.id}">Set contents</button>`:''}</div>`}).join('');
+    <button data-s="${x.id}">Save</button> <button class="t" data-del="${x.id}">Delete</button>${x.category=='hamper'?` <button class="t" data-h="${x.id}">Set contents</button>`:''}</div>`}).join('');
 }
 
 async function revs(){
@@ -94,6 +94,12 @@ $('#m').onclick=async e=>{
       const rows=[];for(const part of t.split(',')){const [n,q]=part.split(':');const p=cache.find(x=>x.name.toLowerCase()==n.trim().toLowerCase());if(!p)return alert('No product called '+n.trim());rows.push({hamper_id:d.h,product_id:p.id,qty:+q||1})}
       await sb.from('hamper_items').delete().eq('hamper_id',d.h);
       const {error}=await sb.from('hamper_items').insert(rows);alert(error?error.message:'Contents saved');
+    }
+    if(d.del&&confirm('Delete this product for good? It will also come out of any hamper it is in. Past orders keep their record.')){
+      await sb.from('hamper_items').delete().eq('product_id',d.del);
+      const {error}=await sb.from('products').delete().eq('id',d.del);
+      if(error)throw error;
+      prods();
     }
     if(d.a){await sb.from('reviews').update({approved:true}).eq('id',d.a);revs()}
     if(d.d&&confirm('Delete this review?')){await sb.from('reviews').delete().eq('id',d.d);revs()}
