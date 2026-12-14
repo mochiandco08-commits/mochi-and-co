@@ -13,9 +13,9 @@ $('#co').onclick=async()=>{
   if(!cart.length)return;
   if(!$('#cn').value||!$('#cp').value||!$('#ca').value)return msg('Please fill in your name, phone and address.');
   if($('#cr').value=='email'&&!$('#ce').value.includes('@'))return msg('Please add your email for an email receipt.');
-  const box=cart.find(i=>i.box),items=[];
-  cart.forEach(i=>{if(i.box)for(const id in i.ids)items.push({product_id:id,qty:i.ids[id]});else items.push({product_id:i.id,qty:i.q})});
-  const {data,error}=await sb.rpc('place_order',{p_name:$('#cn').value,p_phone:$('#cp').value,p_address:$('#ca').value,p_box:box?box.box:null,p_items:items,p_email:$('#ce').value||null,p_receipt:$('#cr').value});
+  const items=[],hampers=[];
+  cart.forEach(i=>{if(i.box)hampers.push({box:i.box,items:Object.entries(i.ids).map(([product_id,qty])=>({product_id,qty}))});else items.push({product_id:i.id,qty:i.q})});
+  const {data,error}=await sb.rpc('place_order',{p_name:$('#cn').value,p_phone:$('#cp').value,p_address:$('#ca').value,p_items:items,p_hampers:hampers,p_email:$('#ce').value||null,p_receipt:$('#cr').value});
   if(error)return msg('Something in your cart just sold out. Remove it and try again.');
   ref=data.ref;$('#rf').textContent=ref;$('#bk p').innerHTML=`Transfer <b>${R(data.total)}</b> to:<br>${MC.bank}`;$('#bk').hidden=false;$('#co').disabled=true;
 };
@@ -45,9 +45,22 @@ try{
   sel.length=0;bld();
   $('#ba').onclick=()=>{
     if(!sel.length)return;const ids={};sel.forEach(i=>ids[P[i][3]]=(ids[P[i][3]]||0)+1);
-    for(let k=cart.length;k--;)if(cart[k].box)cart.splice(k,1);
     put({box:sz,ids,n:sz+' custom hamper ('+sel.map(i=>P[i][0]).join(', ')+')',p:S[sz][1]+sel.reduce((a,i)=>a+P[i][2],0)});
   };
 
-  if(revs?.length)document.querySelector('#reviews .grid').innerHTML=revs.slice(0,6).map(r=>`<div class="card" style="padding:22px"><div class="rv">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</div><p>${esc(r.body)}</p><b>${esc(r.name)}</b></div>`).join('');
+  document.querySelector('#reviews .grid').innerHTML=!revs?.length?'<p class="sub">No reviews yet. Be the first to leave one below.</p>':revs.slice(0,6).map(r=>`<div class="card" style="padding:22px"><div class="rv">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</div><p>${esc(r.body)}</p><b>${esc(r.name)}</b></div>`).join('');
 }catch(e){console.error(e)}
+
+// Review form: reviews wait for your approval in the dashboard
+const IN='width:100%;padding:10px 14px;margin-top:8px;border-radius:14px;border:2px solid var(--pink);font:inherit';
+document.querySelector('#reviews .grid').insertAdjacentHTML('afterend',`<div class="card" style="max-width:520px;margin:26px auto 0;padding:20px"><h3>Leave a review</h3>
+<input id="rn" placeholder="Your name" maxlength="60" style="${IN}"><select id="rr" style="${IN}">${[5,4,3,2,1].map(n=>`<option value="${n}">${'★'.repeat(n)}</option>`).join('')}</select>
+<textarea id="rb" rows="3" maxlength="400" placeholder="What did you think?" style="${IN}"></textarea>
+<button class="btn" id="rs" style="margin-top:10px">Send review</button><p id="rm"></p></div>`);
+$('#rs').onclick=async()=>{
+  const n=$('#rn').value.trim(),b=$('#rb').value.trim();
+  if(!n||!b)return $('#rm').textContent='Please add your name and a few words.';
+  const {error}=await sb.from('reviews').insert({name:n,rating:+$('#rr').value,body:b});
+  $('#rm').textContent=error?'Couldn’t send that. Please try again.':'Thank you! We’ll post it once we’ve read it. 💌';
+  if(!error){$('#rn').value='';$('#rb').value=''}
+};
