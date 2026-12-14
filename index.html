@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mochi &amp; Co. | soft little treats</title>
+<meta name="claude:search" content="Online shop for Mochi &amp; Co., a small gift business selling seasonal hampers, imported handbags, charms, mini perfumes and beauty. Scroll to open a hamper box, spin a handbag, and build your own hamper. Burgundy, olive and peach cream with bubbly lettering.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chewy&family=Quicksand:wght@500;700&family=Caveat:wght@600&display=swap">
+<style>
+:root{--bg:#f8eadd;--ink:#4a1426;--head:#7b1e36;--burg:#7b1e36;--burg2:#5e1528;--olive:#6f7a3b;--pink:#f2c9d3;--rose:#c9475f;--card:#fff6ee;--sh:0 10px 28px rgba(123,30,54,.16);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#2b0e18;--ink:#f8eadd;--head:#f2c9d3;--card:#3d1524;--sh:0 10px 28px rgba(0,0,0,.45)}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#2b0e18;--ink:#f8eadd;--head:#f2c9d3;--card:#3d1524;--sh:0 10px 28px rgba(0,0,0,.45)}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.55 Quicksand,system-ui,sans-serif}
+h1,h2,h3,.logo{font-family:Chewy,cursive;font-weight:400;color:var(--head);margin:0;line-height:1.05}
+h2{font-size:clamp(32px,6vw,52px);text-align:center}
+button{font:inherit;cursor:pointer;border:0}
+.btn{background:var(--burg);color:#f8eadd;border-radius:99px;padding:11px 22px;font-weight:700;transition:transform .15s}
+.btn:active{transform:scale(.94)}.btn.o{background:var(--olive)}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:flex;align-items:center;justify-content:space-between;padding:10px 18px;background:var(--bg);border-bottom:2px dashed var(--pink)}
+.logo{font-size:28px;text-decoration:none}.logo span{color:var(--rose)}
+nav{display:flex;gap:18px}nav a{color:var(--ink);text-decoration:none;font-weight:700}
+@media(max-width:640px){nav{display:none}}
+#cb b{background:var(--pink);color:var(--burg);border-radius:99px;padding:1px 8px;margin-left:6px}
+.hero{height:260vh}
+.stick{position:sticky;top:60px;height:calc(100svh - 60px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 20px}
+.tag{font:600 28px Caveat,cursive;color:var(--rose);margin:0}
+h1{font-size:clamp(38px,8vw,76px);max-width:14ch;margin:4px 0 0}
+#hs{width:min(460px,92vw);margin-top:6px}.hint{opacity:.7;margin:0}
+section.s{padding:84px 18px;max-width:1080px;margin:0 auto}
+.sub{text-align:center;margin:8px auto 34px;max-width:46ch;opacity:.85}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.card{background:var(--card);border-radius:32px;box-shadow:var(--sh);overflow:hidden;text-align:center;padding-bottom:18px}
+.card .art{height:170px;display:grid;place-items:center;font-size:76px;margin-bottom:12px}
+.card h3{font-size:26px}.card p{margin:4px 0 12px}
+.badge{display:inline-block;background:var(--olive);color:#f8eadd;border-radius:99px;padding:2px 12px;font-size:13px;font-weight:700}
+.bags{height:240vh;--bag:#7b1e36}
+.bags .stick{top:60px}
+#bag{width:min(300px,70vw);transform-style:preserve-3d;will-change:transform}
+.sw{display:flex;gap:12px;margin:14px 0}
+.sw button{width:38px;height:38px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 2px var(--burg)}
+.sw button.on{box-shadow:0 0 0 4px var(--olive)}
+.bld{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:start}
+@media(max-width:760px){.bld{grid-template-columns:1fr}}
+.tray{background:var(--pink);border-radius:34px;padding:16px;box-shadow:var(--sh)}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.slot{aspect-ratio:1;border:3px dashed var(--rose);border-radius:22px;display:grid;place-items:center;font-size:40px;background:#fff6ee;color:var(--rose);cursor:pointer}
+.slot.f{border-style:solid;border-color:var(--olive);animation:pop .35s}
+@keyframes pop{0%{transform:scale(.3) translateY(-30px)}70%{transform:scale(1.15)}100%{transform:none}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{background:var(--card);color:var(--ink);border:2px solid var(--pink);border-radius:99px;padding:8px 14px;font-weight:700}
+.chip.on{background:var(--burg);color:#f8eadd;border-color:var(--burg)}
+.tot{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:20px;font-weight:700}
+.rv{font-size:20px;color:var(--rose);letter-spacing:2px}
+footer{background:var(--burg);color:#f8eadd;text-align:center;padding:40px 18px}footer .logo{color:#f8eadd}
+#dr{position:fixed;top:0;right:0;bottom:0;width:min(400px,100vw);background:var(--bg);z-index:40;transform:translateX(105%);transition:transform .35s;padding:calc(18px + env(safe-area-inset-top,0px)) 18px calc(18px + env(safe-area-inset-bottom,0px));overflow:auto;box-shadow:-10px 0 30px rgba(0,0,0,.25)}
+#dr.open{transform:none}
+.li{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:2px dashed var(--pink)}
+.li button{background:none;color:var(--rose);font-size:18px}
+.bank{background:var(--card);border-radius:22px;padding:14px;margin-top:12px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style></head><body>
+<header><a class="logo" href="#">Mochi <span>&amp;Co.</span></a>
+<nav><a href="#hampers">Hampers</a><a href="#bags">Bags</a><a href="#build">Build yours</a><a href="#reviews">Reviews</a></nav>
+<button class="btn" id="cb">Cart<b id="cc">0</b></button></header>
+
+<section class="hero" id="hero"><div class="stick">
+<p class="tag">soft little treats</p>
+<h1>Hampers that open like a surprise</h1>
+<svg id="hs" viewBox="0 0 400 340" aria-hidden="true">
+<g id="its"><text class="it" x="95" y="240" font-size="52" data-x="-70" data-r="215">🧴</text><text class="it" x="165" y="240" font-size="60" data-x="0" data-r="250">🎀</text><text class="it" x="240" y="240" font-size="52" data-x="70" data-r="205">👜</text><text class="it" x="130" y="240" font-size="40" data-x="-30" data-r="160">✨</text><text class="it" x="215" y="240" font-size="44" data-x="35" data-r="170">💄</text></g>
+<rect x="60" y="190" width="280" height="140" rx="26" fill="#7b1e36"/><rect x="185" y="190" width="30" height="140" fill="#f2c9d3"/>
+<text x="200" y="290" text-anchor="middle" font-family="Chewy" font-size="26" fill="#f8eadd" stroke="#7b1e36" stroke-width="6" paint-order="stroke">M&amp;Co.</text>
+<g id="lid"><rect x="46" y="156" width="308" height="48" rx="20" fill="#5e1528"/><rect x="185" y="156" width="30" height="48" fill="#f2c9d3"/>
+<ellipse cx="170" cy="144" rx="30" ry="17" fill="#f2c9d3" transform="rotate(-18 170 144)"/><ellipse cx="230" cy="144" rx="30" ry="17" fill="#f2c9d3" transform="rotate(18 230 144)"/><circle cx="200" cy="150" r="11" fill="#c9475f"/></g>
+</svg><p class="hint">scroll to open</p></div></section>
+
+<section class="s" id="hampers"><h2>Seasonal hampers</h2>
+<p class="sub">Each season has its own box. When the season ends, it retires and the next one opens.</p>
+<div class="grid" id="hg"></div></section>
+
+<section class="bags" id="bags"><div class="stick">
+<h2>Imported bags</h2><p class="sub" style="margin:6px 0">Keep scrolling and the bag turns. Pick a colour.</p>
+<div id="bag"><svg viewBox="0 0 300 280"><path d="M95 105C95 20 205 20 205 105" fill="none" stroke="#5e1528" stroke-width="12" stroke-linecap="round"/>
+<path d="M40 100h220l22 150q2 22-20 22H38q-22 0-20-22z" fill="var(--bag)"/><path d="M40 100h220l8 55H32z" fill="#000" opacity=".14"/>
+<circle cx="150" cy="150" r="14" fill="#f2c9d3" stroke="#f8eadd" stroke-width="4"/></svg></div>
+<div class="sw" id="sw"></div>
+<button class="btn" id="bb">Add tote · Rs 12,500</button></div></section>
+
+<section class="s" id="build"><h2>Build your own hamper</h2>
+<p class="sub">Pick a box, tap treats in, watch the price add up. Tap a filled spot to take it out.</p>
+<div class="bld"><div class="tray"><div class="slots" id="slots"></div></div>
+<div><b>1. Box size</b><div class="chips" id="sz"></div><b>2. Treats</b><div class="chips" id="pk"></div>
+<div class="tot"><span id="bt"></span><button class="btn o" id="ba">Add to cart</button></div></div></div></section>
+
+<section class="s" id="reviews"><h2>Sweet words</h2><p class="sub">Placeholder reviews. Real ones will appear here after you approve them.</p>
+<div class="grid"><div class="card" style="padding:22px"><div class="rv">★★★★★</div><p>The Christmas box came wrapped like a present from a film. My sister cried.</p><b>Nethmi</b></div>
+<div class="card" style="padding:22px"><div class="rv">★★★★★</div><p>Built my own hamper in two minutes and the perfume was a perfect fit.</p><b>Shanaya</b></div>
+<div class="card" style="padding:22px"><div class="rv">★★★★☆</div><p>Gorgeous tote, arrived fast. Wish there were more colours.</p><b>Ishara</b></div></div></section>
+
+<footer><div class="logo">Mochi &amp;Co.</div><p>soft little treats · pay by bank transfer</p></footer>
+
+<aside id="dr"><div style="display:flex;justify-content:space-between"><h2 style="font-size:34px">Your cart</h2><button id="cx" style="background:none;font-size:28px;color:var(--ink)" aria-label="Close cart">×</button></div>
+<div id="cl"></div><div class="tot"><span>Total</span><span id="ct"></span></div>
+<button class="btn" id="co" style="width:100%;margin-top:14px">Checkout by bank transfer</button>
+<div class="bank" id="bk" hidden><b>Almost there.</b><p>Transfer the total to:<br>Bank: Your Bank (placeholder)<br>Account name: Mochi &amp; Co.<br>Account no: 0000 0000 0000</p><p>Use this reference: <b id="rf"></b></p>
+<label>Upload your slip<br><input type="file" accept="image/*" id="sl"></label><button class="btn o" id="pd" style="margin-top:12px">I’ve paid</button></div></aside>
+
+<script>
+const $=s=>document.querySelector(s),R=n=>'Rs '+n.toLocaleString('en-US');
+let cart=[];try{cart=JSON.parse(localStorage.getItem('mc')||'[]')}catch(e){}
+function draw(){try{localStorage.setItem('mc',JSON.stringify(cart))}catch(e){}
+$('#cc').textContent=cart.reduce((a,i)=>a+i.q,0);
+$('#cl').innerHTML=cart.length?cart.map((i,k)=>`<div class="li"><span>${i.q} × ${i.n}</span><span>${R(i.p*i.q)} <button data-k="${k}" aria-label="Remove">×</button></span></div>`).join(''):'<p>Nothing here yet. Go find something cute.</p>';
+$('#ct').textContent=R(cart.reduce((a,i)=>a+i.p*i.q,0))}
+function add(n,p){const f=cart.find(i=>i.n==n&&i.p==p);f?f.q++:cart.push({n,p,q:1});draw();$('#dr').classList.add('open')}
+$('#cl').onclick=e=>{const k=e.target.dataset.k;if(k!=null){cart.splice(k,1);draw()}};
+$('#cb').onclick=()=>$('#dr').classList.add('open');$('#cx').onclick=()=>$('#dr').classList.remove('open');
+$('#co').onclick=()=>{if(!cart.length)return;$('#rf').textContent='MC-'+(1000+Math.floor(Math.random()*9000));$('#bk').hidden=false};
+$('#pd').onclick=()=>{$('#bk').innerHTML='<b>Thank you! 💌</b><p>We’ll check your slip and message you once it’s confirmed.</p>';cart=[];draw()};
+const H=[['Christmas Cosy','🎄',4500,'#6f7a3b'],['Valentine’s Blush','💌',3800,'#f2c9d3'],['Eid Glow','🌙',4200,'#f3d9c4'],['Avurudu Treats','🌸',3500,'#e8a0ae']];
+$('#hg').innerHTML=H.map((h,i)=>`<div class="card"><div class="art" style="background:${h[3]}">${h[1]}</div><h3>${h[0]}</h3><p><span class="badge">${i?'coming up':'on now'}</span></p><p><b>${R(h[2])}</b></p><button class="btn" data-h="${i}">Add to cart</button></div>`).join('');
+$('#hg').onclick=e=>{const i=e.target.dataset.h;if(i!=null)add(H[i][0],H[i][2])};
+const C=['#7b1e36','#6f7a3b','#f2c9d3','#f3d9c4'];
+$('#sw').innerHTML=C.map((c,i)=>`<button style="background:${c}" class="${i?'':'on'}" aria-label="Colour ${i+1}"></button>`).join('');
+$('#sw').onclick=e=>{const k=[...$('#sw').children].indexOf(e.target);if(k<0)return;[...$('#sw').children].forEach(b=>b.classList.remove('on'));e.target.classList.add('on');$('#bags').style.setProperty('--bag',C[k])};
+$('#bb').onclick=()=>add('Imported tote',12500);
+const S={Mini:[4,1200],Classic:[6,1800],Grand:[9,2600]},P=[['Perfume','🧴',850],['Charm','🧿',600],['Lip balm','💄',700],['Face mask','🧖',900],['Mini bag','👛',2200],['Choc','🍫',500]];
+let sz='Classic',sel=[];
+function bld(){const [n,bp]=S[sz];sel=sel.slice(0,n);
+$('#sz').innerHTML=Object.keys(S).map(k=>`<button class="chip ${k==sz?'on':''}" data-s="${k}">${k} · ${S[k][0]}</button>`).join('');
+$('#pk').innerHTML=P.map((p,i)=>`<button class="chip" data-p="${i}">${p[1]} ${p[0]} ${R(p[2])}</button>`).join('');
+$('#slots').innerHTML=Array.from({length:n},(_,i)=>`<div class="slot ${sel[i]!=null?'f':''}" data-r="${i}">${sel[i]!=null?P[sel[i]][1]:'+'}</div>`).join('');
+$('#bt').textContent='Total '+R(bp+sel.reduce((a,i)=>a+P[i][2],0))}
+$('#build').onclick=e=>{const d=e.target.closest('[data-s],[data-p],[data-r]');if(!d)return;
+if(d.dataset.s){sz=d.dataset.s}else if(d.dataset.p&&sel.length<S[sz][0]){sel.push(+d.dataset.p)}else if(d.dataset.r&&sel[d.dataset.r]!=null){sel.splice(d.dataset.r,1)}bld()};
+$('#ba').onclick=()=>{if(sel.length)add(sz+' custom hamper ('+sel.map(i=>P[i][1]).join('')+')',S[sz][1]+sel.reduce((a,i)=>a+P[i][2],0))};
+const cl=(v)=>Math.max(0,Math.min(1,v));
+function sc(){const h=$('#hero'),p=cl(-h.getBoundingClientRect().top/(h.offsetHeight-innerHeight));
+$('#lid').setAttribute('transform',`translate(${-p*50} ${-p*150}) rotate(${-p*20} 200 180)`);
+document.querySelectorAll('.it').forEach(t=>{const d=+t.dataset.x,r=+t.dataset.r,q=cl(p*1.6-.3);t.setAttribute('transform',`translate(${d*q} ${-r*q}) rotate(${d*q*.3} 190 220)`);t.style.opacity=cl(q*4)});
+const b=$('#bags'),m=cl(-b.getBoundingClientRect().top/(b.offsetHeight-innerHeight));
+$('#bag').style.transform=`perspective(700px) rotateY(${-40+m*320}deg)`}
+addEventListener('scroll',()=>requestAnimationFrame(sc),{passive:true});
+draw();bld();sc();
+</script><script src="config.js"></script>
+<script type="module" src="shop.js"></script>
+</body></html>

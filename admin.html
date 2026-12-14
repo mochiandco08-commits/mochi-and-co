@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Mochi &amp; Co. owner</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chewy&family=Quicksand:wght@500;700&display=swap">
+<style>
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+body{margin:0;background:#f8eadd;color:#4a1426;font:500 15px/1.5 Quicksand,system-ui,sans-serif}
+.logo{font:400 26px Chewy,cursive;color:#7b1e36}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:2px dashed #f2c9d3}
+main,#lg{max-width:760px;margin:0 auto;padding:16px}
+button{font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:99px;padding:8px 16px;background:#7b1e36;color:#f8eadd;margin:2px}
+button.t{background:#f2c9d3;color:#7b1e36}button.on{background:#6f7a3b;color:#f8eadd}
+input,select{font:inherit;padding:7px 10px;border:2px solid #f2c9d3;border-radius:12px;background:#fff6ee;color:inherit;margin:3px 0;max-width:100%}
+input[type=number]{width:96px}
+.c{background:#fff6ee;border-radius:22px;padding:14px;margin:12px 0;box-shadow:0 6px 18px rgba(123,30,54,.12)}
+.c.low{border:3px solid #c9475f}
+small{opacity:.75}#er{color:#c9475f;font-weight:700}
+</style></head><body>
+<div id="lg" hidden><div class="logo">Mochi &amp;Co. owner</div><br>
+<input id="em" type="email" placeholder="Email"><br><input id="pw" type="password" placeholder="Password"><br>
+<button id="li">Log in</button><p id="er"></p></div>
+<div id="ap" hidden>
+<header><span class="logo">Mochi &amp;Co. owner</span>
+<span id="tb"><button class="t on" data-t="o">Orders</button><button class="t" data-t="p">Products</button><button class="t" data-t="r">Reviews</button></span>
+<button id="out">Log out</button></header>
+<main id="m"></main></div>
+<script src="config.js"></script>
+<script type="module">
+import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm';
+const sb=createClient(MC.url,MC.key),$=s=>document.querySelector(s),R=n=>'Rs '+Number(n).toLocaleString('en-US');
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ST=['awaiting_payment','paid','packing','shipped','delivered'];
+let tab='o',cache=[];
+
+async function orders(){
+  const {data}=await sb.from('orders').select('*').order('created_at',{ascending:false});
+  const rows=await Promise.all((data||[]).map(async o=>{
+    let s='';if(o.slip_path){const {data:u}=await sb.storage.from('slips').createSignedUrl(o.slip_path,3600);if(u)s=`<a href="${u.signedUrl}" target="_blank">View slip</a> `}
+    const act=o.status=='cancelled'?'<b>cancelled</b>':`<select data-o="${o.id}">${ST.map(x=>`<option ${x==o.status?'selected':''}>${x}</option>`).join('')}</select> <button class="t" data-x="${o.id}">Cancel and restock</button>`;
+    return `<div class="c"><b>${o.ref}</b> · ${R(o.total)} · <small>${new Date(o.created_at).toLocaleString()}</small><br>${esc(o.customer_name)} · ${esc(o.phone)}<br>${esc(o.address)}<br>${o.items.map(i=>i.qty+'× '+esc(i.name)).join(', ')}<br>${s}${act}</div>`}));
+  $('#m').innerHTML=rows.join('')||'<p>No orders yet.</p>';
+}
+
+async function prods(){
+  const [{data:p},{data:c}]=await Promise.all([sb.from('products').select('*').order('created_at',{ascending:false}),sb.from('product_costs').select('*')]);
+  cache=p||[];const cost=Object.fromEntries((c||[]).map(x=>[x.product_id,x.cost_price]));
+  const f=`<div class="c"><b>Add a product</b><br><input id="n" placeholder="Name">
+  <select id="k"><option>hamper</option><option>bag</option><option>charm</option><option>perfume</option><option>beauty</option></select><br>
+  <input id="pr" type="number" placeholder="Price"> <input id="co" type="number" placeholder="Cost"> <input id="st" type="number" placeholder="Stock"> <input id="lo" type="number" placeholder="Low at"><br>
+  <input id="se" placeholder="Season (optional)"><br>Goes live <input id="lf" type="datetime-local"> Retires <input id="lu" type="datetime-local"><br>
+  Photo <input id="im" type="file" accept="image/*"><br>Cutout (transparent PNG) <input id="cu" type="file" accept="image/png"><br>
+  <label><input id="pu" type="checkbox"> Show on the shop</label> <button id="add">Save product</button></div>`;
+  $('#m').innerHTML=f+cache.map(x=>{const k=cost[x.id];
+    return `<div class="c ${x.category!='hamper'&&x.stock<=x.low_stock_at?'low':''}"><b>${esc(x.name)}</b> <small>${x.category}${x.season?' · '+esc(x.season):''}${x.category!='hamper'&&x.stock<=x.low_stock_at?' · LOW STOCK':''}</small><br>
+    Price <input class="p" type="number" value="${x.price}"> Sale <input class="sp" type="number" value="${x.sale_price??''}"> Cost <input class="co" type="number" value="${k??''}"> Stock <input class="s" type="number" value="${x.stock}"><br>
+    <label><input class="pb" type="checkbox" ${x.published?'checked':''}> live</label> <small>${k!=null?'Margin '+R(x.price-k)+' ('+Math.round((x.price-k)/x.price*100)+'%)':'Add a cost to see margin'}</small><br>
+    <button data-s="${x.id}">Save</button>${x.category=='hamper'?` <button class="t" data-h="${x.id}">Set contents</button>`:''}</div>`}).join('');
+}
+
+async function revs(){
+  const {data}=await sb.from('reviews').select('*').order('created_at',{ascending:false});
+  $('#m').innerHTML=(data||[]).map(r=>`<div class="c"><b>${'★'.repeat(r.rating)}</b> ${esc(r.name)}: ${esc(r.body)}<br>${r.approved?'<small>live</small>':`<button data-a="${r.id}">Approve</button>`}<button class="t" data-d="${r.id}">Delete</button></div>`).join('')||'<p>No reviews yet.</p>';
+}
+const T={o:orders,p:prods,r:revs};
+
+async function up(f){if(!f)return null;const n=Date.now()+'-'+f.name.replace(/[^\w.]/g,'_');const {error}=await sb.storage.from('product-images').upload(n,f);if(error)throw error;return sb.storage.from('product-images').getPublicUrl(n).data.publicUrl}
+
+$('#tb').onclick=e=>{if(!e.target.dataset.t)return;tab=e.target.dataset.t;[...$('#tb').children].forEach(b=>b.classList.toggle('on',b==e.target));T[tab]()};
+$('#m').onchange=async e=>{if(e.target.dataset.o)await sb.from('orders').update({status:e.target.value}).eq('id',e.target.dataset.o)};
+$('#m').onclick=async e=>{
+  const d=e.target.dataset,g=i=>$('#'+i).value;
+  try{
+    if(d.x&&confirm('Cancel this order and put the stock back?')){await sb.rpc('cancel_order',{p_id:d.x});orders()}
+    if(e.target.id=='add'){
+      const {data,error}=await sb.from('products').insert({name:g('n'),category:g('k'),price:+g('pr'),stock:+g('st')||0,low_stock_at:+g('lo')||3,season:g('se')||null,
+        live_from:g('lf')?new Date(g('lf')).toISOString():null,live_until:g('lu')?new Date(g('lu')).toISOString():null,published:$('#pu').checked,
+        image_url:await up($('#im').files[0]),cutout_url:await up($('#cu').files[0])}).select().single();
+      if(error)throw error;
+      if(g('co'))await sb.from('product_costs').insert({product_id:data.id,cost_price:+g('co')});
+      prods();
+    }
+    if(d.s){
+      const c=e.target.closest('.c'),v=k=>c.querySelector(k).value;
+      const {error}=await sb.from('products').update({price:+v('.p'),sale_price:v('.sp')===''?null:+v('.sp'),stock:+v('.s'),published:c.querySelector('.pb').checked}).eq('id',d.s);
+      if(error)throw error;
+      if(v('.co')!=='')await sb.from('product_costs').upsert({product_id:d.s,cost_price:+v('.co')});
+      prods();
+    }
+    if(d.h){
+      const t=prompt('Contents as name:quantity, for example Lip balm:2, Charm:1');if(!t)return;
+      const rows=[];for(const part of t.split(',')){const [n,q]=part.split(':');const p=cache.find(x=>x.name.toLowerCase()==n.trim().toLowerCase());if(!p)return alert('No product called '+n.trim());rows.push({hamper_id:d.h,product_id:p.id,qty:+q||1})}
+      await sb.from('hamper_items').delete().eq('hamper_id',d.h);
+      const {error}=await sb.from('hamper_items').insert(rows);alert(error?error.message:'Contents saved');
+    }
+    if(d.a){await sb.from('reviews').update({approved:true}).eq('id',d.a);revs()}
+    if(d.d&&confirm('Delete this review?')){await sb.from('reviews').delete().eq('id',d.d);revs()}
+  }catch(err){alert(err.message)}
+};
+
+async function boot(){
+  const {data:{session}}=await sb.auth.getSession();let ok=false;
+  if(session){const {data}=await sb.rpc('is_owner');ok=data===true}
+  $('#lg').hidden=ok;$('#ap').hidden=!ok;
+  if(session&&!ok)$('#er').textContent='This login isn’t set up as owner yet. Run the last line of the SQL file with your email.';
+  if(ok)T[tab]();
+}
+$('#li').onclick=async()=>{const {error}=await sb.auth.signInWithPassword({email:$('#em').value,password:$('#pw').value});if(error)$('#er').textContent=error.message;else boot()};
+$('#out').onclick=async()=>{await sb.auth.signOut();boot()};
+boot();
+</script></body></html>
