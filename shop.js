@@ -8,13 +8,14 @@ const msg=t=>{let m=$('#mg');if(!m){$('#co').insertAdjacentHTML('afterend','<p i
 let ref='';
 
 // Checkout: name, phone, address, then a real order in the database
-$('#co').insertAdjacentHTML('beforebegin','<div>'+[['cn','Your name'],['cp','Phone or WhatsApp'],['ca','Delivery address']].map(([i,t])=>`<input id="${i}" placeholder="${t}" style="width:100%;padding:10px 14px;margin-top:8px;border-radius:14px;border:2px solid var(--pink);font:inherit">`).join('')+'</div>');
+$('#co').insertAdjacentHTML('beforebegin','<div>'+[['cn','Your name'],['cp','Phone or WhatsApp'],['ca','Delivery address']].map(([i,t])=>`<input id="${i}" placeholder="${t}" style="width:100%;padding:10px 14px;margin-top:8px;border-radius:14px;border:2px solid var(--pink);font:inherit">`).join('')+'<select id="cr" style="width:100%;padding:10px 14px;margin-top:8px;border-radius:14px;border:2px solid var(--pink);font:inherit"><option value="whatsapp">Send my receipt on WhatsApp</option><option value="email">Send my receipt by email</option></select><input id="ce" type="email" placeholder="Email (for email receipts)" style="width:100%;padding:10px 14px;margin-top:8px;border-radius:14px;border:2px solid var(--pink);font:inherit"></div>');
 $('#co').onclick=async()=>{
   if(!cart.length)return;
   if(!$('#cn').value||!$('#cp').value||!$('#ca').value)return msg('Please fill in your name, phone and address.');
+  if($('#cr').value=='email'&&!$('#ce').value.includes('@'))return msg('Please add your email for an email receipt.');
   const box=cart.find(i=>i.box),items=[];
   cart.forEach(i=>{if(i.box)for(const id in i.ids)items.push({product_id:id,qty:i.ids[id]});else items.push({product_id:i.id,qty:i.q})});
-  const {data,error}=await sb.rpc('place_order',{p_name:$('#cn').value,p_phone:$('#cp').value,p_address:$('#ca').value,p_box:box?box.box:null,p_items:items});
+  const {data,error}=await sb.rpc('place_order',{p_name:$('#cn').value,p_phone:$('#cp').value,p_address:$('#ca').value,p_box:box?box.box:null,p_items:items,p_email:$('#ce').value||null,p_receipt:$('#cr').value});
   if(error)return msg('Something in your cart just sold out. Remove it and try again.');
   ref=data.ref;$('#rf').textContent=ref;$('#bk p').innerHTML=`Transfer <b>${R(data.total)}</b> to:<br>${MC.bank}`;$('#bk').hidden=false;$('#co').disabled=true;
 };

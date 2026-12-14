@@ -35,13 +35,22 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const ST=['awaiting_payment','paid','packing','shipped','delivered'];
 let tab='o',cache=[];
 
+let arch=false;
+const wa=(o,t)=>{let n=String(o.phone||'').replace(/\D/g,'');if(n.startsWith('0'))n='94'+n.slice(1);return 'https://wa.me/'+n+'?text='+encodeURIComponent(t)};
+const bankTxt=()=>MC.bank.replace(/<br>/g,'\n').replace(/&amp;/g,'&');
+const inv=o=>`Hi ${o.customer_name}! Here is your Mochi & Co. invoice for ${o.ref}:\n\n`+o.items.map(i=>i.qty+' × '+i.name).join('\n')+`\n\nItems: ${R(o.total)}\nShipping: ${R(o.shipping_fee)}\nTotal: ${R(+o.total+ +o.shipping_fee)}\n\n${bankTxt()}\n\nThank you! 💌`;
+
 async function orders(){
-  const {data}=await sb.from('orders').select('*').order('created_at',{ascending:false});
+  const {data}=await sb.from('orders').select('*').eq('archived',arch).order('created_at',{ascending:false});
   const rows=await Promise.all((data||[]).map(async o=>{
     let s='';if(o.slip_path){const {data:u}=await sb.storage.from('slips').createSignedUrl(o.slip_path,3600);if(u)s=`<a href="${u.signedUrl}" target="_blank">View slip</a> `}
     const act=o.status=='cancelled'?'<b>cancelled</b>':`<select data-o="${o.id}">${ST.map(x=>`<option ${x==o.status?'selected':''}>${x}</option>`).join('')}</select> <button class="t" data-x="${o.id}">Cancel and restock</button>`;
-    return `<div class="c"><b>${o.ref}</b> · ${R(o.total)} · <small>${new Date(o.created_at).toLocaleString()}</small><br>${esc(o.customer_name)} · ${esc(o.phone)}<br>${esc(o.address)}<br>${o.items.map(i=>i.qty+'× '+esc(i.name)).join(', ')}<br>${s}${act}</div>`}));
-  $('#m').innerHTML=rows.join('')||'<p>No orders yet.</p>';
+    const w=o.receipt_via=='whatsapp';
+    const wl=w?`<br><a href="${wa(o,'Hi '+o.customer_name+'! Your Mochi & Co. order '+o.ref+' is now: '+o.status.replace(/_/g,' ')+'.')}" target="_blank">Send status on WhatsApp</a>${o.invoice_sent_at?` · <a href="${wa(o,inv(o))}" target="_blank">Send invoice on WhatsApp</a>`:''}`:'';
+    return `<div class="c"><b>${o.ref}</b> · ${R(o.total)} · <small>${new Date(o.created_at).toLocaleString()}</small><br>${esc(o.customer_name)} · ${esc(o.phone)}${o.email?' · '+esc(o.email):''}<br>${esc(o.address)}<br>${o.items.map(i=>i.qty+'× '+esc(i.name)).join(', ')}<br><small>Receipt by ${o.receipt_via}${w?' (use the WhatsApp links)':' (sent automatically)'}</small><br>${s}${act}<br>
+    Shipping Rs <input class="sf" type="number" value="${o.shipping_fee}"> <button class="t" data-fee="${o.id}">Save fee</button> <button data-inv="${o.id}">Send invoice</button>${o.invoice_sent_at?' <small>sent '+new Date(o.invoice_sent_at).toLocaleDateString()+'</small>':''}${wl}<br>
+    <button class="t" data-ar="${o.id}">${arch?'Unarchive':'Archive'}</button></div>`}));
+  $('#m').innerHTML=`<button class="t" data-av="1">${arch?'Show active orders':'Show archived orders'}</button>`+(rows.join('')||'<p>No orders here.</p>');
 }
 
 async function prods(){
@@ -69,11 +78,18 @@ const T={o:orders,p:prods,r:revs};
 async function up(f){if(!f)return null;const n=Date.now()+'-'+f.name.replace(/[^\w.]/g,'_');const {error}=await sb.storage.from('product-images').upload(n,f);if(error)throw error;return sb.storage.from('product-images').getPublicUrl(n).data.publicUrl}
 
 $('#tb').onclick=e=>{if(!e.target.dataset.t)return;tab=e.target.dataset.t;[...$('#tb').children].forEach(b=>b.classList.toggle('on',b==e.target));T[tab]()};
-$('#m').onchange=async e=>{if(e.target.dataset.o)await sb.from('orders').update({status:e.target.value}).eq('id',e.target.dataset.o)};
+$('#m').onchange=async e=>{if(e.target.dataset.o){await sb.from('orders').update({status:e.target.value}).eq('id',e.target.dataset.o);orders()}};
 $('#m').onclick=async e=>{
   const d=e.target.dataset,g=i=>$('#'+i).value;
   try{
     if(d.x&&confirm('Cancel this order and put the stock back?')){await sb.rpc('cancel_order',{p_id:d.x});orders()}
+    if(d.av){arch=!arch;orders()}
+    if(d.ar){await sb.from('orders').update({archived:!arch}).eq('id',d.ar);orders()}
+    if(d.fee||d.inv){
+      const u={shipping_fee:+e.target.closest('.c').querySelector('.sf').value||0};
+      if(d.inv)u.invoice_sent_at=new Date().toISOString();
+      const {error}=await sb.from('orders').update(u).eq('id',d.fee||d.inv);if(error)throw error;orders();
+    }
     if(e.target.id=='add'){
       const {data,error}=await sb.from('products').insert({name:g('n'),category:g('k'),price:+g('pr'),stock:+g('st')||0,low_stock_at:+g('lo')||3,season:g('se')||null,
         live_from:g('lf')?new Date(g('lf')).toISOString():null,live_until:g('lu')?new Date(g('lu')).toISOString():null,published:$('#pu').checked,
