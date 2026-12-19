@@ -37,10 +37,26 @@ try{
   $('#hg').innerHTML=hs.length?hs.map(p=>`<div class="card"><div class="art" style="background:var(--pink)">${pic(p,130)}</div><h3>${esc(p.name)}</h3><p>${p.season?`<span class="badge">${esc(p.season)}</span>`:''}</p><p><b>${R(eff(p))}</b>${eff(p)<p.price?` <s>${R(+p.price)}</s>`:''}</p><button class="btn" data-id="${p.id}">Add to cart</button></div>`).join(''):'<p class="sub">Our first hampers are on their way.</p>';
   $('#hg').onclick=e=>{const p=prods.find(x=>x.id==e.target.dataset.id);if(p)put({id:p.id,n:p.name,p:eff(p)})};
 
+  const CN={all:'All',charm:'Charms',beauty:'Beauty',hair:'Hair',bag:'Bags',perfume:'Perfume',cake:'Cakes',candle:'Candles',coaster:'Coasters',figure:'Figures',favor:'Event favors',pouch:'Pouches',tech:'Tech',drinkware:'Drinkware'};
+  const items=(prods||[]).filter(p=>p.category!='hamper');
+  if(items.length){
+    const cats=['all',...new Set(items.map(p=>p.category))];let cat='all';
+    document.querySelector('#build').insertAdjacentHTML('beforebegin','<section class="s" id="shop"><h2>Shop</h2><p class="sub">Little treats you can add to any order.</p><div class="chips" id="sc" style="justify-content:center"></div><div class="grid" id="sp"></div></section>');
+    document.querySelector('nav a[href="#bags"]').insertAdjacentHTML('beforebegin','<a href="#shop">Shop</a>');
+    const paint=()=>{
+      $('#sc').innerHTML=cats.map(c=>`<button class="chip ${c==cat?'on':''}" data-c="${c}">${CN[c]||c[0].toUpperCase()+c.slice(1)}</button>`).join('');
+      $('#sp').innerHTML=items.filter(p=>cat=='all'||p.category==cat).map(p=>{const out=p.stock<1,low=!out&&p.stock<=p.low_stock_at;
+        return `<div class="card">${p.image_url?`<img src="${esc(p.image_url)}" alt="${esc(p.name)}" loading="lazy" style="width:100%;aspect-ratio:1/1;object-fit:cover;display:block">`:'<div class="art" style="background:var(--pink)">🎁</div>'}<h3 style="margin-top:12px">${esc(p.name)}</h3><p>${esc(p.description)}</p>${low?`<p><span class="badge">Only ${p.stock} left</span></p>`:''}<p><b>${R(eff(p))}</b>${eff(p)<p.price?` <s>${R(+p.price)}</s>`:''}</p><button class="btn" data-id="${p.id}" ${out?'disabled style="opacity:.5"':''}>${out?'Sold out':'Add to cart'}</button></div>`}).join('')||'<p class="sub">Nothing here yet.</p>';
+    };
+    paint();
+    $('#sc').onclick=e=>{if(e.target.dataset.c){cat=e.target.dataset.c;paint()}};
+    $('#sp').onclick=e=>{const p=items.find(x=>x.id==e.target.dataset.id);if(p&&p.stock>0)put({id:p.id,n:p.name,p:eff(p)})};
+  }
+
   const bag=(prods||[]).find(p=>p.category=='bag');
   if(bag){$('#bb').textContent='Add '+bag.name+' · '+R(eff(bag));$('#bb').onclick=()=>put({id:bag.id,n:bag.name,p:eff(bag)})}else $('#bb').hidden=true;
 
-  P.length=0;(prods||[]).filter(p=>p.category!='hamper'&&p.stock>0).forEach(p=>P.push([p.name,pic(p,40),eff(p),p.id]));
+  P.length=0;(prods||[]).filter(p=>p.category!='hamper'&&p.in_builder!==false&&p.stock>0).forEach(p=>P.push([p.name,pic(p,40),eff(p),p.id]));
   if(boxes?.length){for(const k in S)delete S[k];boxes.forEach(b=>S[b.name]=[b.slots,+b.price]);sz=boxes[Math.min(1,boxes.length-1)].name}
   sel.length=0;bld();
   $('#ba').onclick=()=>{

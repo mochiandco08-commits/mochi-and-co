@@ -18,15 +18,29 @@ input[type=number]{width:96px}
 .c{background:#fff6ee;border-radius:22px;padding:14px;margin:12px 0;box-shadow:0 6px 18px rgba(123,30,54,.12)}
 .c.low{border:3px solid #c9475f}
 small{opacity:.75}#er{color:#c9475f;font-weight:700}
+#modal{position:fixed;inset:0;background:#3b1a24aa;display:none;justify-content:center;overflow:auto;padding:16px;z-index:50}
+#modal.on{display:flex}
+.sheet{background:#fff;width:100%;max-width:680px;border-radius:20px;padding:24px;height:fit-content}
+.iv-h{display:flex;align-items:center;gap:16px;border-bottom:3px dotted #f2c9d3;padding-bottom:14px}
+.iv-h img{width:90px;height:90px;border-radius:50%}.iv-h h2{margin:0;color:#7b1e36;font:400 30px Chewy,cursive}
+.iv-m{display:flex;justify-content:space-between;margin:14px 0;font-size:14px;gap:10px}
+.sheet table{width:100%;border-collapse:collapse;font-size:13px}.sheet th{background:#7b1e36;color:#f8eadd;padding:8px;text-align:left}.sheet td{padding:8px;border-bottom:1px solid #f2c9d3}
+.iv-tot{margin-left:auto;width:min(280px,100%);margin-top:12px;font-size:14px}.iv-tot div{display:flex;justify-content:space-between;padding:3px 0}
+.iv-tot .g{border-top:2px solid #7b1e36;font:400 20px Chewy,cursive;color:#7b1e36;margin-top:4px;padding-top:6px}
+.iv-ty{text-align:center;margin-top:20px;color:#6f7a3b;font:400 20px Chewy,cursive}
+.tg{padding:2px 10px;border-radius:20px;font-size:12px;font-weight:700}.tg.Paid{background:#dde6c4;color:#4d5a20}.tg.Partial{background:#fde3c0;color:#8a5a12}.tg.Unpaid{background:#f7c9d1;color:#9b1c3a}
+@media print{body *{visibility:hidden}.sheet,.sheet *{visibility:visible}#modal{position:static;background:none;padding:0}.sheet{position:absolute;left:0;top:0;max-width:none}.noprint{display:none!important}}
 </style></head><body>
 <div id="lg" hidden><div class="logo">Mochi &amp;Co. owner</div><br>
 <input id="em" type="email" placeholder="Email"><br><input id="pw" type="password" placeholder="Password"><br>
 <button id="li">Log in</button><p id="er"></p></div>
 <div id="ap" hidden>
 <header><span class="logo">Mochi &amp;Co. owner</span>
-<span id="tb"><button class="t on" data-t="o">Orders</button><button class="t" data-t="p">Products</button><button class="t" data-t="r">Reviews</button><button class="t" data-t="s">Reports</button></span>
+<span id="tb"><button class="t on" data-t="o">Orders</button><button class="t" data-t="p">Products</button><button class="t" data-t="r">Reviews</button><button class="t" data-t="s">Reports</button><button class="t" data-t="d">Shop details</button></span>
 <button id="out">Log out</button></header>
 <main id="m"></main></div>
+<div id="modal"><div class="sheet" id="sheet"></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <script src="config.js"></script>
 <script type="module">
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm';
@@ -38,7 +52,7 @@ let tab='o',cache=[];
 let arch=false;
 const wa=(o,t)=>{let n=String(o.phone||'').replace(/\D/g,'');if(n.startsWith('0'))n='94'+n.slice(1);return 'https://wa.me/'+n+'?text='+encodeURIComponent(t)};
 const bankTxt=()=>MC.bank.replace(/<br>/g,'\n').replace(/&amp;/g,'&');
-const inv=o=>`Hi ${o.customer_name}! Here is your Mochi & Co. invoice for ${o.ref}:\n\n`+o.items.map(i=>i.qty+' × '+i.name).join('\n')+`\n\nItems: ${R(o.total)}\nShipping: ${R(o.shipping_fee)}\nTotal: ${R(+o.total+ +o.shipping_fee)}\n\n${bankTxt()}\n\nThank you! 💌`;
+const inv=o=>waTxt(o);
 
 async function orders(){
   const {data}=await sb.from('orders').select('*').eq('archived',arch).order('created_at',{ascending:false});
@@ -47,8 +61,8 @@ async function orders(){
     const act=o.status=='cancelled'?'<b>cancelled</b>':`<select data-o="${o.id}">${ST.map(x=>`<option ${x==o.status?'selected':''}>${x}</option>`).join('')}</select> <button class="t" data-x="${o.id}">Cancel and restock</button>`;
     const w=o.receipt_via=='whatsapp';
     const wl=w?`<br><a href="${wa(o,'Hi '+o.customer_name+'! Your Mochi & Co. order '+o.ref+' is now: '+o.status.replace(/_/g,' ')+'.')}" target="_blank">Send status on WhatsApp</a>${o.invoice_sent_at?` · <a href="${wa(o,inv(o))}" target="_blank">Send invoice on WhatsApp</a>`:''}`:'';
-    return `<div class="c"><b>${o.ref}</b> · ${R(o.total)} · <small>${new Date(o.created_at).toLocaleString()}</small><br>${esc(o.customer_name)} · ${esc(o.phone)}${o.email?' · '+esc(o.email):''}<br>${esc(o.address)}<br>${o.items.map(i=>i.qty+'× '+esc(i.name)).join(', ')}<br><small>Receipt by ${o.receipt_via}${w?' (use the WhatsApp links)':' (sent automatically)'}</small><br>${s}${act}<br>
-    Shipping Rs <input class="sf" type="number" value="${o.shipping_fee}"> <button class="t" data-fee="${o.id}">Save fee</button> <button data-inv="${o.id}">Send invoice</button>${o.invoice_sent_at?' <small>sent '+new Date(o.invoice_sent_at).toLocaleDateString()+'</small>':''}${wl}<br>
+    return `<div class="c" data-tot="${o.total}"><b>${o.ref}</b> · ${R(o.total)} <span class="tg ${calc(o).st}">${calc(o).st}</span> · <small>${new Date(o.created_at).toLocaleString()}</small><br>${esc(o.customer_name)} · ${esc(o.phone)}${o.email?' · '+esc(o.email):''}<br>${esc(o.address)}<br>${o.items.map(i=>i.qty+'× '+esc(i.name)).join(', ')}<br><small>Receipt by ${o.receipt_via}${w?' (use the WhatsApp links)':' (sent automatically)'}</small><br>${s}${act}<br>
+    Shipping Rs <input class="sf" type="number" value="${o.shipping_fee}"> Discount Rs <input class="dc" type="number" value="${o.discount}"><br>Paid Rs <input class="pd" type="number" value="${o.amount_paid}"> <select class="pm">${['Bank transfer','Cash','Card','Cash on delivery'].map(m=>`<option ${m==o.pay_method?'selected':''}>${m}</option>`).join('')}</select> <button class="t" data-pf="${o.id}">Paid in full</button><br><input class="nt" placeholder="Note on invoice (optional)" value="${esc(o.note)}" style="width:100%"><br><button class="t" data-fee="${o.id}">Save amounts</button> <button class="t" data-iv="${o.id}">View invoice</button> <button data-inv="${o.id}">Send invoice</button>${o.invoice_sent_at?' <small>sent '+new Date(o.invoice_sent_at).toLocaleDateString()+'</small>':''}${wl}<br>
     <button class="t" data-ar="${o.id}">${arch?'Unarchive':'Archive'}</button></div>`}));
   $('#m').innerHTML=`<button class="t" data-av="1">${arch?'Show active orders':'Show archived orders'}</button>`+(rows.join('')||'<p>No orders here.</p>');
 }
@@ -57,15 +71,15 @@ async function prods(){
   const [{data:p},{data:c}]=await Promise.all([sb.from('products').select('*').order('created_at',{ascending:false}),sb.from('product_costs').select('*')]);
   cache=p||[];const cost=Object.fromEntries((c||[]).map(x=>[x.product_id,x.cost_price]));
   const f=`<div class="c"><b>Add a product</b><br><input id="n" placeholder="Name">
-  <select id="k"><option>hamper</option><option>bag</option><option>charm</option><option>perfume</option><option>beauty</option></select><br>
+  <input id="k" list="cats" placeholder="Category (pick or type a new one)"><datalist id="cats">${[...new Set(['hamper','bag','charm','perfume','beauty','hair','cake','candle','coaster','figure',...cache.map(x=>x.category)])].map(c=>`<option>${c}</option>`).join('')}</datalist><br>
   <input id="pr" type="number" placeholder="Price"> <input id="co" type="number" placeholder="Cost"> <input id="st" type="number" placeholder="Stock"> <input id="lo" type="number" placeholder="Low at"><br>
-  <input id="se" placeholder="Season (optional)"><br>Goes live <input id="lf" type="datetime-local"> Retires <input id="lu" type="datetime-local"><br>
+  <input id="se" placeholder="Season (optional)"> <input id="sn" placeholder="Name in your price sheet"><br>Goes live <input id="lf" type="datetime-local"> Retires <input id="lu" type="datetime-local"><br>
   Photo <input id="im" type="file" accept="image/*"><br>Cutout (transparent PNG) <input id="cu" type="file" accept="image/png"><br>
-  <label><input id="pu" type="checkbox"> Show on the shop</label> <button id="add">Save product</button></div>`;
-  $('#m').innerHTML=f+cache.map(x=>{const k=cost[x.id];
-    return `<div class="c ${x.category!='hamper'&&x.stock<=x.low_stock_at?'low':''}"><b>${esc(x.name)}</b> <small>${x.category}${x.season?' · '+esc(x.season):''}${x.category!='hamper'&&x.stock<=x.low_stock_at?' · LOW STOCK':''}</small><br>
+  <label><input id="ib" type="checkbox" checked> In hamper builder</label> <label><input id="pu" type="checkbox"> Show on the shop</label> <button id="add">Save product</button></div>`;
+  $('#m').innerHTML=f+'<input id="pq" placeholder="Search products or category" style="width:100%;margin:8px 0">'+cache.map(x=>{const k=cost[x.id];
+    return `<div class="c ${x.category!='hamper'&&x.stock<=x.low_stock_at?'low':''}" data-n="${esc((x.name+' '+x.category).toLowerCase())}">${x.image_url?`<img src="${esc(x.image_url)}" alt="" style="width:56px;height:56px;object-fit:cover;border-radius:12px;float:left;margin-right:10px">`:''}<b>${esc(x.name)}</b> <small>${x.category}${x.season?' · '+esc(x.season):''}${x.category!='hamper'&&x.stock<=x.low_stock_at?' · LOW STOCK':''}</small><br>
     Price <input class="p" type="number" value="${x.price}"> Sale <input class="sp" type="number" value="${x.sale_price??''}"> Cost <input class="co" type="number" value="${k??''}"> Stock <input class="s" type="number" value="${x.stock}"><br>
-    <label><input class="pb" type="checkbox" ${x.published?'checked':''}> live</label> <small>${k!=null?'Margin '+R(x.price-k)+' ('+Math.round((x.price-k)/x.price*100)+'%)':'Add a cost to see margin'}</small><br>
+    Sheet name <input class="sn" value="${esc(x.sheet_name)}" placeholder="name in price sheet"><br><label><input class="pb" type="checkbox" ${x.published?'checked':''}> live</label> <label><input class="ib" type="checkbox" ${x.in_builder!==false?'checked':''}> in hamper builder</label> <small>${k!=null?'Margin '+R(x.price-k)+' ('+Math.round((x.price-k)/x.price*100)+'%)':'Add a cost to see margin'}</small><br>
     <button data-s="${x.id}">Save</button> <button class="t" data-del="${x.id}">Delete</button> <button class="t" data-ph="${x.id}">Price history</button>${x.category=='hamper'?` <button class="t" data-h="${x.id}">Set contents</button>`:''}</div>`}).join('');
 }
 
@@ -88,7 +102,48 @@ async function reports(){
   <div class="c"><b>Sales by month</b><br>${Object.keys(mon).sort().reverse().map(m=>fmtM(m)+': '+R(mon[m])).join('<br>')||'Nothing yet.'}</div>
   <small>Profit uses the cost saved on each product when the order was placed. Orders from before this update have no cost saved, so their profit looks higher than it really is.</small>`;
 }
-const T={o:orders,p:prods,r:revs,s:reports};
+const L=n=>'Rs. '+(+n||0).toLocaleString('en-LK',{maximumFractionDigits:2});
+const calc=o=>{const tot=+o.total-(+o.discount||0)+(+o.shipping_fee||0),paid=+o.amount_paid||0,bal=tot-paid;return{tot,paid,bal,st:bal<=0&&tot>0?'Paid':paid>0?'Partial':'Unpaid'}};
+const dstr=o=>new Date(o.created_at).toLocaleDateString('en-GB');
+let SH={},cur=null;
+const SK=['phone','wa','ig','fb','tt','email','addr','bank','terms'];
+const SL={phone:'Contact number',wa:'WhatsApp',ig:'Instagram',fb:'Facebook',tt:'TikTok',email:'Email',addr:'Address (optional)',bank:'Bank / payment details (printed on invoices with a balance)',terms:'Footer note or terms'};
+const waTxt=o=>{const c=calc(o);return ['🎀 *Mochi & Co.* · Invoice #'+o.ref,'Date: '+dstr(o),'Customer: '+o.customer_name,'',...o.items.map(i=>'• '+i.qty+'× '+i.name+(i.price!=null?' – '+L(i.price*i.qty):'')),'','Items: '+L(o.total),+o.discount?'Discount: -'+L(o.discount):null,+o.shipping_fee?'Delivery: '+L(o.shipping_fee):null,'*Total: '+L(c.tot)+'*','Paid: '+L(c.paid),c.bal>0?'*Balance due: '+L(c.bal)+'*':'*Paid in full ✓*','','Thank you for shopping with Mochi & Co. ♡',SH.ig?'Instagram '+SH.ig:null].filter(x=>x!==null).join('\n')};
+async function loadSh(){const {data}=await sb.from('shop_settings').select('*').eq('id',1).maybeSingle();SH=data||{}}
+async function details(){
+  await loadSh();
+  $('#m').innerHTML='<div class="c"><b>Shop details</b> <small>(shown on every invoice)</small><br>'+SK.map(k=>`<label>${SL[k]}<br>${k=='bank'||k=='terms'?`<textarea id="sh-${k}" rows="3" style="width:100%">${esc(SH[k])}</textarea>`:`<input id="sh-${k}" style="width:100%" value="${esc(SH[k])}">`}</label><br>`).join('')+'<button data-shs="1">Save details</button></div>';
+}
+async function showInv(id){
+  await loadSh();
+  const {data:o}=await sb.from('orders').select('*').eq('id',id).single();cur=o;
+  const c=calc(o),con=[['📞',SH.phone],['💬 WhatsApp',SH.wa],['📸 Instagram',SH.ig],['👍 Facebook',SH.fb],['🎵 TikTok',SH.tt],['✉',SH.email]].filter(x=>x[1]).map(x=>`<span style="margin-right:12px;white-space:nowrap">${x[0]} ${esc(x[1])}</span>`).join('');
+  const bank=SH.bank||bankTxt();
+  $('#sheet').innerHTML=`<div id="invdoc" style="padding:6px;position:relative"><div class="iv-h"><img src="logo.jpg" alt=""><div><h2>Mochi &amp; Co.</h2><i>soft little treats</i>${SH.addr?`<br><small>${esc(SH.addr)}</small>`:''}</div><div style="margin-left:auto;text-align:right"><b style="font:400 24px Chewy,cursive;color:#7b1e36">INVOICE</b><br>#${o.ref}<br><small>${dstr(o)}</small></div></div>
+<div class="iv-m"><div><small>Billed to</small><br><b>${esc(o.customer_name)}</b><br>${esc(o.phone)}${o.address?`<br><small>${esc(o.address)}</small>`:''}</div><div style="text-align:right"><small>Payment status</small><br><span class="tg ${c.st}">${c.st}</span><br><small>Method: ${esc(o.pay_method)}</small></div></div>
+<table><thead><tr><th>Item</th><th>Qty</th><th>Price</th><th>Amount</th></tr></thead><tbody>${o.items.map(i=>`<tr><td>${esc(i.name)}</td><td>${i.qty}</td><td>${i.price!=null?L(i.price):'-'}</td><td>${i.price!=null?L(i.price*i.qty):'-'}</td></tr>`).join('')}</tbody></table>
+<div class="iv-tot"><div><span>Original amount</span><span>${L(o.total)}</span></div>${+o.discount?`<div><span>Discount</span><span>-${L(o.discount)}</span></div>`:''}${+o.shipping_fee?`<div><span>Delivery</span><span>${L(o.shipping_fee)}</span></div>`:''}<div class="g"><span>Total</span><span>${L(c.tot)}</span></div><div><span>Paid</span><span>${L(c.paid)}</span></div><div><span>Balance due</span><b>${L(Math.max(c.bal,0))}</b></div></div>
+${o.note?`<p><i>Note: ${esc(o.note)}</i></p>`:''}
+${c.bal>0?`<div style="background:#f8eadd;border-radius:12px;padding:10px 14px;margin-top:14px;font-size:13px"><b>Payment details</b><br>${esc(bank).replace(/\n/g,'<br>')}</div>`:''}
+${c.st=='Paid'?'<div style="text-align:center;margin-top:10px"><span style="display:inline-block;border:3px solid #6f7a3b;color:#6f7a3b;border-radius:12px;padding:4px 20px;font:400 24px Chewy,cursive;transform:rotate(-6deg)">PAID ♡</span></div>':''}
+<div class="iv-ty">Thank you for shopping with us ♡</div>
+${SH.terms?`<p style="text-align:center;font-size:12px;margin:6px 0">${esc(SH.terms)}</p>`:''}
+<div style="text-align:center;font-size:13px;border-top:3px dotted #f2c9d3;margin-top:14px;padding-top:10px">${con||'<small>Add your contact details in the Shop details tab</small>'}</div></div>
+<div class="noprint" style="margin-top:18px"><button data-pdf="1">⬇ Download PDF</button> <button data-wac="1">💬 Copy for WhatsApp</button> <button data-pr="1">🖨 Print</button> <button class="t" data-cl="1">Close</button></div>`;
+  $('#modal').classList.add('on');$('#modal').scrollTop=0;
+}
+$('#modal').onclick=e=>{
+  const d=e.target.dataset;
+  if(d.cl||e.target.id=='modal')$('#modal').classList.remove('on');
+  if(d.pr)print();
+  if(d.wac)navigator.clipboard.writeText(waTxt(cur)).then(()=>alert('Copied. Paste it into WhatsApp ♡'),()=>alert('Could not copy. Use Print instead.'));
+  if(d.pdf){
+    if(typeof html2pdf=='undefined')return alert('The PDF tool did not load. Use Print, then Save as PDF.');
+    $('#modal').scrollTop=0;
+    html2pdf().set({margin:10,filename:`Mochi_Invoice_${cur.ref}.pdf`,image:{type:'jpeg',quality:.96},html2canvas:{scale:2,useCORS:true,scrollY:0},jsPDF:{unit:'mm',format:'a4'}}).from($('#invdoc')).save();
+  }
+};
+const T={o:orders,p:prods,r:revs,s:reports,d:details};
 
 async function up(f){if(!f)return null;const n=Date.now()+'-'+f.name.replace(/[^\w.]/g,'_');const {error}=await sb.storage.from('product-images').upload(n,f);if(error)throw error;return sb.storage.from('product-images').getPublicUrl(n).data.publicUrl}
 
@@ -98,6 +153,8 @@ $('#m').onclick=async e=>{
   const d=e.target.dataset,g=i=>$('#'+i).value;
   try{
     if(d.x&&confirm('Cancel this order and put the stock back?')){await sb.rpc('cancel_order',{p_id:d.x});orders()}
+    if(d.iv)showInv(d.iv);
+    if(d.shs){const u={id:1};SK.forEach(k=>u[k]=$('#sh-'+k).value||null);const {error}=await sb.from('shop_settings').upsert(u);if(error)throw error;SH=u;alert('Saved. These now appear on every invoice.')}
     if(d.rg!=null){rng=+d.rg;reports()}
     if(d.ph){
       const {data}=await sb.from('price_history').select('*').eq('product_id',d.ph).order('changed_at',{ascending:false});
@@ -105,14 +162,16 @@ $('#m').onclick=async e=>{
     }
     if(d.av){arch=!arch;orders()}
     if(d.ar){await sb.from('orders').update({archived:!arch}).eq('id',d.ar);orders()}
-    if(d.fee||d.inv){
-      const u={shipping_fee:+e.target.closest('.c').querySelector('.sf').value||0};
+    if(d.fee||d.inv||d.pf){
+      const c=e.target.closest('.c'),v=k=>c.querySelector(k).value;
+      const u={shipping_fee:+v('.sf')||0,discount:+v('.dc')||0,amount_paid:+v('.pd')||0,pay_method:v('.pm'),note:v('.nt')||null};
+      if(d.pf)u.amount_paid=Math.max(0,+c.dataset.tot-u.discount+u.shipping_fee);
       if(d.inv)u.invoice_sent_at=new Date().toISOString();
-      const {error}=await sb.from('orders').update(u).eq('id',d.fee||d.inv);if(error)throw error;orders();
+      const {error}=await sb.from('orders').update(u).eq('id',d.fee||d.inv||d.pf);if(error)throw error;orders();
     }
     if(e.target.id=='add'){
-      const {data,error}=await sb.from('products').insert({name:g('n'),category:g('k'),price:+g('pr'),stock:+g('st')||0,low_stock_at:+g('lo')||3,season:g('se')||null,
-        live_from:g('lf')?new Date(g('lf')).toISOString():null,live_until:g('lu')?new Date(g('lu')).toISOString():null,published:$('#pu').checked,
+      const {data,error}=await sb.from('products').insert({name:g('n'),category:g('k').trim().toLowerCase(),price:+g('pr'),stock:+g('st')||0,low_stock_at:+g('lo')||3,season:g('se')||null,sheet_name:g('sn')||null,
+        live_from:g('lf')?new Date(g('lf')).toISOString():null,live_until:g('lu')?new Date(g('lu')).toISOString():null,published:$('#pu').checked,in_builder:$('#ib').checked,
         image_url:await up($('#im').files[0]),cutout_url:await up($('#cu').files[0])}).select().single();
       if(error)throw error;
       if(g('co'))await sb.from('product_costs').insert({product_id:data.id,cost_price:+g('co')});
@@ -120,7 +179,7 @@ $('#m').onclick=async e=>{
     }
     if(d.s){
       const c=e.target.closest('.c'),v=k=>c.querySelector(k).value;
-      const {error}=await sb.from('products').update({price:+v('.p'),sale_price:v('.sp')===''?null:+v('.sp'),stock:+v('.s'),published:c.querySelector('.pb').checked}).eq('id',d.s);
+      const {error}=await sb.from('products').update({price:+v('.p'),sale_price:v('.sp')===''?null:+v('.sp'),stock:+v('.s'),published:c.querySelector('.pb').checked,sheet_name:v('.sn').trim()||null,in_builder:c.querySelector('.ib').checked}).eq('id',d.s);
       if(error)throw error;
       if(v('.co')!=='')await sb.from('product_costs').upsert({product_id:d.s,cost_price:+v('.co')});
       prods();
@@ -142,12 +201,14 @@ $('#m').onclick=async e=>{
   }catch(err){alert(err.message)}
 };
 
+$('#m').oninput=e=>{if(e.target.id=='pq'){const q=e.target.value.toLowerCase();document.querySelectorAll('#m .c[data-n]').forEach(c=>c.hidden=!c.dataset.n.includes(q))}};
+
 async function boot(){
   const {data:{session}}=await sb.auth.getSession();let ok=false;
   if(session){const {data}=await sb.rpc('is_owner');ok=data===true}
   $('#lg').hidden=ok;$('#ap').hidden=!ok;
   if(session&&!ok)$('#er').textContent='This login isn’t set up as owner yet. Run the last line of the SQL file with your email.';
-  if(ok)T[tab]();
+  if(ok){await loadSh();T[tab]()}
 }
 $('#li').onclick=async()=>{const {error}=await sb.auth.signInWithPassword({email:$('#em').value,password:$('#pw').value});if(error)$('#er').textContent=error.message;else boot()};
 $('#out').onclick=async()=>{await sb.auth.signOut();boot()};
