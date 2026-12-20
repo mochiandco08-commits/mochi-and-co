@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Invoice | Mochi &amp; Co.</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Quicksand:wght@400;500;600;700&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+:root{--p:#7B1E36;--s:#6F7A3B;--bg:#F8EADD;--pk:#F2C9D3;--ink:#2a1a1f}
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+body{background:#f3ece6;color:var(--ink);font:500 15px/1.45 Quicksand,sans-serif;padding:16px}
+.sheet{background:#fff;max-width:760px;margin:0 auto;padding:32px 28px;border-radius:12px;box-shadow:0 1px 6px rgba(0,0,0,.08)}
+.hd{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.hd img{width:78px;height:78px;border-radius:50%;object-fit:cover}
+.hd h1{font:600 30px Fredoka,sans-serif;color:var(--p)}
+.hd i{display:block;font-size:17px}
+.hd .r{margin-left:auto;text-align:right}
+.hd .r b{font:600 26px Fredoka,sans-serif;color:var(--p);letter-spacing:.5px}
+.dots{border-top:4px dotted var(--pk);margin:18px 0}
+.two{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.lb{color:var(--s);font-weight:700;font-size:14px}
+.pill{display:inline-block;padding:3px 18px;border-radius:99px;font-weight:700;margin:4px 0}
+.Paid{background:#dfe5c6;color:var(--s)}.Partial{background:#f6e3a8;color:#7a5a00}.Unpaid{background:var(--pk);color:var(--p)}
+table{width:100%;border-collapse:collapse;margin-top:18px}
+thead th{background:var(--p);color:#fff;text-align:left;padding:10px 12px;font-weight:700}
+thead th:first-child{border-radius:14px 0 0 14px}thead th:last-child{border-radius:0 14px 14px 0}
+th.n,td.n{text-align:right;white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid var(--pk);vertical-align:top}
+.tot{width:min(340px,100%);margin:14px 0 0 auto}
+.tot div{display:flex;justify-content:space-between;padding:4px 0}
+.tot .g{border-top:2px solid var(--p);margin-top:6px;padding-top:8px;color:var(--p);font:600 20px Fredoka,sans-serif}
+.box{background:var(--bg);border-radius:18px;padding:14px 18px;margin-top:20px;white-space:pre-line}
+.stamp{width:150px;margin:16px auto 0;border:3px solid var(--s);color:var(--s);border-radius:12px;padding:2px 0;text-align:center;font:600 28px Fredoka,sans-serif;transform:rotate(-5deg)}
+.ty{text-align:center;color:var(--s);font:600 20px Fredoka,sans-serif;margin-top:22px}
+.ft{text-align:center;font-size:14px}
+.btn{display:block;width:100%;max-width:760px;margin:14px auto 0;min-height:48px;border:0;border-radius:99px;background:var(--p);color:#fff;font:700 16px Quicksand,sans-serif;cursor:pointer;text-align:center;line-height:48px;text-decoration:none}
+.btn.o{background:#fff;color:var(--p);border:2px solid var(--p);line-height:44px}
+@media(max-width:560px){.sheet{padding:22px 16px}.hd h1{font-size:25px}td,th{padding:8px 6px;font-size:14px}}
+@media print{body{background:#fff;padding:0}.sheet{box-shadow:none;border-radius:0}.noprint{display:none!important}}
+</style></head><body>
+<div class="sheet" id="doc"><p>Loading your invoice…</p></div>
+<div class="noprint" id="act"></div>
+<script src="config.js?v=20261220i"></script>
+<script type="module">
+import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm';
+const sb=createClient(MC.url,MC.key),$=s=>document.querySelector(s);
+const R=n=>'Rs. '+(+n||0).toLocaleString('en-US');
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const q=new URLSearchParams(location.search),ref=q.get('ref')||'',k=q.get('k')||'';
+const {data:o,error}=await sb.rpc('order_for_pay',{p_ref:ref,p_token:k});
+if(error||!o){$('#doc').innerHTML='<h2>We couldn’t open this invoice</h2><p>This link doesn’t look right. Please use the link from your latest message, or message us and we’ll help.</p>'}
+else{
+  const {data:sh}=await sb.from('shop_settings').select('*').eq('id',1).maybeSingle();const S=sh||{};
+  const tot=+o.total-(+o.discount||0)+(+o.shipping||0),paid=+o.paid||0,bal=Math.max(tot-paid,0);
+  const pending=o.ship_tbc&&!(+o.shipping>0)&&o.status!='paid';
+  const st=tot>0&&paid>=tot?'Paid':paid>0?'Partial':'Unpaid';
+  const bank=S.bank||MC.bank||'';
+  const date=new Date(o.date).toLocaleDateString('en-CA');
+  const con=[['📞',S.phone],['💬 WhatsApp',S.wa],['📸 Instagram',S.ig],['👍 Facebook',S.fb],['🎵 TikTok',S.tt],['✉',S.email]].filter(x=>x[1]).map(x=>`<span style="margin:0 8px;white-space:nowrap">${x[0]} ${esc(x[1])}</span>`).join('');
+  const rows=o.items.map(i=>`<tr><td>${esc(i.name)}</td><td class="n">${i.qty}</td><td class="n">${i.price!=null?R(i.price):'-'}</td><td class="n">${i.price!=null?R(i.price*i.qty):'-'}</td></tr>`).join('');
+  const del=o.address?`<div style="font-size:14px">${esc(o.address)}</div>`:'';
+  document.title=(st=='Paid'?'Receipt ':'Invoice ')+o.ref+' | Mochi & Co.';
+  $('#doc').innerHTML=`<div class="hd"><img src="logo.jpg" alt=""><div><h1>Mochi &amp; Co.</h1><i>soft little treats</i>${S.addr?esc(S.addr):'Sri Lanka'}</div>
+  <div class="r"><b>${st=='Paid'?'RECEIPT':'INVOICE'}</b><br><span style="font-size:20px;font-weight:600">#${esc(o.ref)}</span><br>${date}</div></div>
+  <div class="dots"></div>
+  <div class="two"><div><div class="lb">Billed to</div><b style="font-size:18px">${esc(o.name)}</b><br>${esc(o.phone||'')}${del}</div>
+  <div style="text-align:right"><div class="lb">Payment status</div><span class="pill ${st}">${st}</span><br><span style="font-size:14px">Method: ${esc(o.method||'Bank transfer')}</span></div></div>
+  <table><thead><tr><th>Item</th><th class="n">Qty</th><th class="n">Price</th><th class="n">Amount</th></tr></thead><tbody>${rows}</tbody></table>
+  <div class="tot"><div><span>Items</span><span>${R(o.total)}</span></div>${+o.discount?`<div><span>Discount</span><span>-${R(o.discount)}</span></div>`:''}
+  <div><span>Delivery</span><span>${pending?'To be confirmed':R(o.shipping)}</span></div>
+  <div class="g"><span>Total</span><span>${pending?'+ delivery':R(tot)}</span></div>
+  <div><span>Paid</span><span>${R(paid)}</span></div><div><span>Balance due</span><b>${pending?'-':R(bal)}</b></div></div>
+  ${o.note?`<p style="margin-top:14px;font-style:italic">Note: ${esc(o.note)}</p>`:''}
+  ${bal>0&&!pending&&o.status!='cancelled'?`<div class="box"><b>Payment details</b>\n${esc(bank)}\n<b>Please use ${esc(o.ref)} as your reference.</b></div>`:''}
+  ${pending?'<div class="box">We’re still confirming your delivery charge. We’ll message you as soon as your total is final.</div>':''}
+  ${st=='Paid'?'<div class="stamp">PAID ♡</div>':''}
+  <div class="ty">Thank you for shopping with us ♡</div>
+  ${S.terms?`<p class="ft" style="margin:6px 0">${esc(S.terms)}</p>`:''}
+  <div class="dots" style="margin-top:18px"></div><div class="ft">${con}</div>`;
+  let a='';
+  if(bal>0&&!pending&&o.status!='cancelled')a+=`<a class="btn" href="pay.html?ref=${encodeURIComponent(o.ref)}&k=${encodeURIComponent(k)}">I’ve paid, upload my slip</a>`;
+  a+=`<button class="btn o" id="pdf">Download PDF</button>`;
+  $('#act').innerHTML=a;
+  $('#pdf').onclick=()=>{
+    if(typeof html2pdf=='undefined')return print();
+    html2pdf().set({margin:8,filename:`Mochi_${st=='Paid'?'Receipt':'Invoice'}_${o.ref}.pdf`,image:{type:'jpeg',quality:.96},html2canvas:{scale:2,useCORS:true,scrollY:0},jsPDF:{unit:'mm',format:'a4'}}).from($('#doc')).save();
+  };
+}
+</script></body></html>
