@@ -15,8 +15,9 @@ const drawer=v=>$('#dr').classList.toggle('open',v);
 function draw(){
   try{localStorage.setItem('mc',JSON.stringify(cart))}catch(e){}
   $('#cc').textContent=cart.reduce((a,i)=>a+i.q,0);
-  $('#cl').innerHTML=cart.length?cart.map((i,k)=>`<div class="li">${i.img?`<img src="${esc(i.img)}" alt="">`:''}<div class="g1"><b>${esc(i.n)}${i.o?` <span class="mut sm">(${esc(i.o)})</span>`:''}</b><div class="mut sm">Qty ${i.q}</div></div><div style="text-align:right"><b class="price">${R(i.p*i.q)}</b><br><button class="lk" data-k="${k}">Remove</button></div></div>`).join(''):'<p class="mut">Nothing here yet. Go find something cute.</p>';
+  $('#cl').innerHTML=cart.length?cart.map((i,k)=>`<div class="li">${i.img?`<img src="${esc(i.img)}" alt="">`:''}<div class="g1"><b>${esc(i.n)}${i.o?` <span class="mut sm">(${esc(i.o)})</span>`:''}</b>${i.pre?' <span class="badge pk">Pre-order</span>':''}<div class="mut sm">Qty ${i.q}</div></div><div style="text-align:right"><b class="price">${R(i.p*i.q)}</b><br><button class="lk" data-k="${k}">Remove</button></div></div>`).join(''):'<p class="mut">Nothing here yet. Go find something cute.</p>';
   $('#ct').textContent=R(cart.reduce((a,i)=>a+i.p*i.q,0));
+  const pr=cart.filter(i=>i.pre);$('#pn').hidden=!pr.length;$('#pn').innerHTML=pr.length?'<b>Pre-order items in your cart.</b> '+[...new Set(pr.map(i=>i.pn).filter(Boolean))].map(esc).join(' · ')+' We’ll message you the exact wait time.':'';
 }
 const put=it=>{const f=!it.box&&cart.find(i=>i.id==it.id&&!i.box&&(i.o||'')==(it.o||''));f?f.q++:cart.push({q:1,...it});draw();drawer(true)};
 const OP=p=>Array.isArray(p.options)?p.options.filter(o=>o&&o.n&&o.v&&o.v.length):[];
@@ -26,9 +27,9 @@ const nz=s=>String(s||'').toLowerCase().replace(/[^a-z0-9\s]/g,' ').split(/\s+/)
 const match=q=>{const ws=nz(q);return p=>{const hay=nz([p.name,p.description,p.category,nm(p.category),p.season,p.keywords].join(' '));return ws.every(w=>hay.some(h=>h.includes(w)))}};
 /* shop */
 const card=p=>{
-  const hp=p.category=='hamper',out=!hp&&p.stock<1,low=!hp&&!out&&p.stock<=p.low_stock_at,e=eff(p);
-  const tag=out?'<span class="badge dk">Sold out</span>':low?`<span class="badge pk">Only ${p.stock} left</span>`:`<span class="badge">${esc(hp&&p.season?p.season:'In stock')}</span>`;
-  return `<article class="card pc"><div><div class="im">${im(p)?`<img src="${esc(im(p))}" alt="${esc(p.name)}" loading="lazy">`:'<div class="ph">🎁</div>'}${tag}</div><h3>${esc(p.name)}</h3><p class="mut">${esc(p.description)}</p>${OP(p).length?`<div class="opt">${OP(p).map(o=>`<select class="op" aria-label="${esc(o.n)}">${o.v.map(v=>`<option value="${esc(v)}">${esc(o.n)}: ${esc(v)}</option>`).join('')}</select>`).join('')}</div>`:''}</div><div class="ft"><span class="price">${R(e)}${e<p.price?` <s class="mut sm">${R(+p.price)}</s>`:''}</span><button class="btn" data-id="${p.id}" ${out?'disabled':''}>${out?'Sold out':'Add to cart'}</button></div></article>`;
+  const hp=p.category=='hamper',pre=!hp&&p.preorder,out=!hp&&!pre&&p.stock<1,low=!hp&&!pre&&!out&&p.stock<=p.low_stock_at,e=eff(p);
+  const tag=pre?'<span class="badge pk">Pre-order</span>':out?'<span class="badge dk">Sold out</span>':low?`<span class="badge pk">Only ${p.stock} left</span>`:`<span class="badge">${esc(hp&&p.season?p.season:'In stock')}</span>`;
+  return `<article class="card pc"><div><div class="im">${im(p)?`<img src="${esc(im(p))}" alt="${esc(p.name)}" loading="lazy">`:'<div class="ph">🎁</div>'}${tag}</div><h3>${esc(p.name)}</h3><p class="mut">${esc(p.description)}</p>${pre?`<p class="pre">${p.preorder_note?esc(p.preorder_note):'Made to order, we’ll confirm the wait time'}</p>`:''}${OP(p).length?`<div class="opt">${OP(p).map(o=>`<select class="op" aria-label="${esc(o.n)}">${o.v.map(v=>`<option value="${esc(v)}">${esc(o.n)}: ${esc(v)}</option>`).join('')}</select>`).join('')}</div>`:''}</div><div class="ft"><span class="price">${R(e)}${e<p.price?` <s class="mut sm">${R(+p.price)}</s>`:''}</span><button class="btn" data-id="${p.id}" ${out?'disabled':''}>${out?'Sold out':pre?'Pre-order':'Add to cart'}</button></div></article>`;
 };
 function shop(){
   const cs=[...new Set(P.map(p=>p.category))].sort((a,b)=>a=='hamper'?-1:b=='hamper'?1:nm(a).localeCompare(nm(b)));
@@ -61,7 +62,7 @@ $('#ba').onclick=()=>{
 document.addEventListener('click',e=>{
   const g=s=>e.target.closest(s);let t;
   if(t=g('[data-c]')){cat=t.dataset.c;$('#q').value='';shop();$('#shop').scrollIntoView({behavior:'smooth'})}
-  else if(t=g('[data-id]')){const p=P.find(x=>x.id==t.dataset.id);if(p&&(p.category=='hamper'||p.stock>0)){const o=[...t.closest('.pc').querySelectorAll('.op')].map(s=>s.value).join(' / ');put({id:p.id,n:p.name,p:eff(p),img:im(p),o})}}
+  else if(t=g('[data-id]')){const p=P.find(x=>x.id==t.dataset.id);if(p&&(p.category=='hamper'||p.preorder||p.stock>0)){const o=[...t.closest('.pc').querySelectorAll('.op')].map(s=>s.value).join(' / ');put({id:p.id,n:p.name,p:eff(p),img:im(p),o,pre:!!p.preorder&&p.category!='hamper',pn:p.preorder_note||''})}}
   else if(t=g('[data-k]')){cart.splice(+t.dataset.k,1);draw()}
   else if(t=g('[data-r]')){rc=t.dataset.r;$$('[data-r]').forEach(b=>b.classList.toggle('on',b==t));$('#fe').hidden=rc!='email'}
   else if(t=g('[data-s]')){sz=t.dataset.s;bld()}
@@ -121,7 +122,7 @@ draw();sc();
 try{
   const [a,b,c,d]=await Promise.all([sb.from('products').select('*').order('created_at'),sb.from('boxes').select('*'),sb.from('reviews').select('*').order('created_at',{ascending:false}),sb.from('shop_settings').select('*').eq('id',1).maybeSingle()]);
   const now=new Date();P=(a.data||[]).filter(p=>p.published&&(!p.live_from||new Date(p.live_from)<=now)&&(!p.live_until||new Date(p.live_until)>now));BX=Object.fromEntries((b.data||[]).map(x=>[x.name,[x.slots,+x.price]]));SH=d.data||{};
-  T=P.filter(p=>p.category!='hamper'&&p.in_builder!==false&&p.stock>0);
+  T=P.filter(p=>p.category!='hamper'&&p.in_builder!==false&&p.stock>0&&!p.preorder);
   const ks=Object.keys(BX);sz=ks[Math.min(1,ks.length-1)]||'';
   shop();bld();
   const hs=P.filter(p=>p.category=='hamper').slice(0,3);$('#hampers').hidden=!hs.length;$('#hg').innerHTML=hs.map(card).join('');

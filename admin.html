@@ -48,7 +48,7 @@ small{color:var(--mut)}#er{color:#BA1A1A;font-weight:700}
 <main id="m"></main></div>
 <div id="modal"><div class="sheet" id="sheet"></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-<script src="config.js?v=20261220c"></script>
+<script src="config.js?v=20261220d"></script>
 <script type="module">
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm';
 const sb=createClient(MC.url,MC.key),$=s=>document.querySelector(s),R=n=>'Rs '+Number(n).toLocaleString('en-US');
@@ -74,7 +74,7 @@ async function orders(){
     const act=o.status=='cancelled'?'<b>cancelled</b>':`<select data-o="${o.id}">${ST.map(x=>`<option ${x==o.status?'selected':''}>${x}</option>`).join('')}</select> <button class="t" data-x="${o.id}">Cancel and restock</button>`;
     const w=o.receipt_via=='whatsapp';
     const wl=w?`<br><a href="${wa(o,'Hi '+o.customer_name+'! Your Mochi & Co. order '+o.ref+' is now: '+o.status.replace(/_/g,' ')+'.')}" target="_blank">Send status on WhatsApp</a>${o.invoice_sent_at?` · <a href="${wa(o,inv(o))}" target="_blank">Send invoice on WhatsApp</a>`:''}`:'';
-    return `<div class="c" data-tot="${o.total}" data-st="${o.status}" data-n="${esc((o.ref+' '+o.customer_name+' '+o.phone+' '+(o.email||'')+' '+o.items.map(i=>i.name).join(' ')).toLowerCase())}"><b>${o.ref}</b>${o.source=='manual'?' <small>(manual)</small>':''} · ${R(o.total)} <span class="tg ${calc(o).st}">${calc(o).st}</span> · <small>${new Date(o.created_at).toLocaleString()}</small><br>${esc(o.customer_name)} · ${esc(o.phone)}${o.email?' · '+esc(o.email):''}<br>${esc(o.address)}<br>${o.items.map(i=>i.qty+'× '+esc(i.name)).join(', ')}${o.customer_note?`<br><b>Customer note:</b> ${esc(o.customer_note)}`:''}<br><small>Receipt by ${o.receipt_via}${w?' (use the WhatsApp links)':' (sent automatically)'}</small><br>${s}${act}<br>
+    return `<div class="c" data-tot="${o.total}" data-st="${o.status}" data-n="${esc((o.ref+' '+o.customer_name+' '+o.phone+' '+(o.email||'')+' '+o.items.map(i=>i.name).join(' ')).toLowerCase())}"><b>${o.ref}</b>${o.source=='manual'?' <small>(manual)</small>':''}${o.items.some(i=>i.preorder)?' <span class="tg Partial">PRE-ORDER</span>':''} · ${R(o.total)} <span class="tg ${calc(o).st}">${calc(o).st}</span> · <small>${new Date(o.created_at).toLocaleString()}</small><br>${esc(o.customer_name)} · ${esc(o.phone)}${o.email?' · '+esc(o.email):''}<br>${esc(o.address)}<br>${o.items.map(i=>i.qty+'× '+esc(i.name)).join(', ')}${o.customer_note?`<br><b>Customer note:</b> ${esc(o.customer_note)}`:''}<br><small>Receipt by ${o.receipt_via}${w?' (use the WhatsApp links)':' (sent automatically)'}</small><br>${s}${act}<br>
     Shipping Rs <input class="sf" type="number" value="${o.shipping_fee}"> Discount Rs <input class="dc" type="number" value="${o.discount}"><br>Paid Rs <input class="pd" type="number" value="${o.amount_paid}"> <select class="pm">${['Bank transfer','Cash','Card','Cash on delivery'].map(m=>`<option ${m==o.pay_method?'selected':''}>${m}</option>`).join('')}</select> <button class="t" data-pf="${o.id}">Paid in full</button><br><input class="nt" placeholder="Note on invoice (optional)" value="${esc(o.note)}" style="width:100%"><br><button class="t" data-fee="${o.id}">Save amounts</button> <button class="t" data-iv="${o.id}">View invoice</button> <button data-inv="${o.id}">Send invoice</button>${o.invoice_sent_at?' <small>sent '+new Date(o.invoice_sent_at).toLocaleDateString()+'</small>':''}${wl}<br>
     <button class="t" data-ar="${o.id}">${arch?'Unarchive':'Archive'}</button></div>`}));
   const manual=`<details class="c" id="mo"><summary><b>+ New manual order</b> <small>(Instagram, WhatsApp, in person)</small></summary><datalist id="pl">${PL.map(p=>`<option value="${esc(p.name)}">`).join('')}</datalist>
@@ -100,15 +100,15 @@ async function prods(){
   <input id="kw" placeholder="Search keywords: bag, purse, tote, handbag" style="width:100%"><br><input id="ox" placeholder="Options, e.g. Colour: Pink, Blue; Size: S, M, L" style="width:100%"><br>
   <input id="nx" placeholder="Private note (only you see this)" style="width:100%"><br><input id="ln" placeholder="Supplier link, e.g. Temu (only you see this)" style="width:100%"><br>Goes live <input id="lf" type="datetime-local"> Retires <input id="lu" type="datetime-local"><br>
   Photo <input id="im" type="file" accept="image/*"><br>Cutout (transparent PNG) <input id="cu" type="file" accept="image/png"><br>
-  <label><input id="ib" type="checkbox" checked> In hamper builder</label> <label><input id="pu" type="checkbox"> Show on the shop</label> <button id="add">Save product</button></div>`;
+  <label><input id="po" type="checkbox"> Pre-order item</label> <input id="pnote" placeholder="Pre-order note, e.g. Ships in 2-3 weeks" style="width:100%"><br><label><input id="ib" type="checkbox" checked> In hamper builder</label> <label><input id="pu" type="checkbox"> Show on the shop</label> <button id="add">Save product</button></div>`;
   $('#m').innerHTML=f+`<div class="c"><b>${cache.filter(x=>x.published).length}</b> shown to customers · <b>${cache.filter(x=>!x.published).length}</b> hidden<br><span id="pf">${[['a','All'],['1','Shown'],['0','Hidden']].map(([k,t])=>`<button class="${PF==k?'':'t'}" data-pf2="${k}">${t}</button>`).join('')}</span> <button class="t" data-hideall="1">Hide everything from the shop</button></div><input id="pq" placeholder="Search products or category" style="width:100%;margin:8px 0">`+'<div class="pg">'+cache.map(x=>{const k=cost[x.id];
-    const low=x.category!='hamper'&&x.stock<=x.low_stock_at;
-    return `<details class="c pd ${low?'low':''}" data-pid="${x.id}" data-live="${x.published?1:0}" ${OPEN.has(x.id)?'open':''} data-n="${esc((x.name+' '+x.category+' '+(x.keywords||'')).toLowerCase())}"><summary>${x.image_url?`<img src="${esc(x.image_url)}" alt="">`:'<span class="ph">🎁</span>'}<span class="sm"><b>${esc(x.name)}</b><br><small>${esc(x.category)} · ${R(x.price)}${x.category!='hamper'?' · stock '+x.stock:''}</small><br><small class="st ${x.published?'on':'off'}">${x.published?'shown to customers':'hidden'}${low?' · LOW STOCK':''}</small></span><label class="lvl" title="Show on the shop"><input type="checkbox" class="lv" ${x.published?'checked':''}> Show</label></summary>
+    const low=x.category!='hamper'&&!x.preorder&&x.stock<=x.low_stock_at;
+    return `<details class="c pd ${low?'low':''}" data-pid="${x.id}" data-live="${x.published?1:0}" ${OPEN.has(x.id)?'open':''} data-n="${esc((x.name+' '+x.category+' '+(x.keywords||'')).toLowerCase())}"><summary>${x.image_url?`<img src="${esc(x.image_url)}" alt="">`:'<span class="ph">🎁</span>'}<span class="sm"><b>${esc(x.name)}</b><br><small>${esc(x.category)} · ${R(x.price)}${x.category!='hamper'?(x.preorder?' · PRE-ORDER':' · stock '+x.stock):''}</small><br><small class="st ${x.published?'on':'off'}">${x.published?'shown to customers':'hidden'}${low?' · LOW STOCK':''}</small></span><label class="lvl" title="Show on the shop"><input type="checkbox" class="lv" ${x.published?'checked':''}> Show</label></summary>
     ${x.season?`<small>Season: ${esc(x.season)}</small><br>`:''}<br>
     Price <input class="p" type="number" value="${x.price}"> Sale <input class="sp" type="number" value="${x.sale_price??''}"> Cost <input class="co" type="number" value="${k??''}"> Stock <input class="s" type="number" value="${x.stock}"><br>
     Sheet name <input class="sn" value="${esc(x.sheet_name)}" placeholder="name in price sheet"> Category <select class="ct" data-orig="${esc(x.category)}">${catOpts(x.category)}</select><br>
     <input class="kw" placeholder="Search keywords" value="${esc(x.keywords)}" style="width:100%"><br><input class="ox" placeholder="Options: Colour: Pink, Blue; Size: S, M" value="${esc(fmtOpts(x.options))}" style="width:100%"><br>
-    <input class="nx" placeholder="Private note" value="${esc((CR[x.id]||{}).notes)}" style="width:100%"><br><input class="ln" placeholder="Supplier link (private)" value="${esc((CR[x.id]||{}).source_url)}" style="width:100%">${(CR[x.id]||{}).source_url?` <a href="${esc(CR[x.id].source_url)}" target="_blank" rel="noopener">Open link</a>`:''}<br><label><input class="pb" type="checkbox" ${x.published?'checked':''}> live</label> <label><input class="ib" type="checkbox" ${x.in_builder!==false?'checked':''}> in hamper builder</label> <small>${k!=null?'Margin '+R(x.price-k)+' ('+Math.round((x.price-k)/x.price*100)+'%)':'Add a cost to see margin'}</small><br>
+    <input class="nx" placeholder="Private note" value="${esc((CR[x.id]||{}).notes)}" style="width:100%"><br><input class="ln" placeholder="Supplier link (private)" value="${esc((CR[x.id]||{}).source_url)}" style="width:100%">${(CR[x.id]||{}).source_url?` <a href="${esc(CR[x.id].source_url)}" target="_blank" rel="noopener">Open link</a>`:''}<br><label><input class="po" type="checkbox" ${x.preorder?'checked':''}> pre-order</label> <input class="pnote" placeholder="Pre-order note, e.g. Ships in 2-3 weeks" value="${esc(x.preorder_note)}" style="width:100%"><br><label><input class="pb" type="checkbox" ${x.published?'checked':''}> live</label> <label><input class="ib" type="checkbox" ${x.in_builder!==false?'checked':''}> in hamper builder</label> <small>${k!=null?'Margin '+R(x.price-k)+' ('+Math.round((x.price-k)/x.price*100)+'%)':'Add a cost to see margin'}</small><br>
     <button data-s="${x.id}">Save</button> <button class="t" data-del="${x.id}">Delete</button> <button class="t" data-ph="${x.id}">Price history</button>${x.category=='hamper'?` <button class="t" data-h="${x.id}">Set contents</button>`:''}</details>`}).join('')+'</div>';applyPQ();
 }
 
@@ -180,7 +180,7 @@ const today=()=>new Date().toISOString().slice(0,10);
 async function dataTab(){
   $('#m').innerHTML=`<div class="c"><b>Download your data</b><br><small>CSV files open in Excel and Google Sheets.</small><br><button data-ex="p">Products (CSV)</button> <button data-ex="o">Orders (CSV)</button> <button class="t" data-ex="b">Full backup (JSON)</button></div>
   <div class="c"><b>Import products from Excel</b><br><small>Easiest way: download Products (CSV) above, edit it in Excel, then save as CSV UTF-8 and upload it here. Rows are matched by product name. Existing products are updated, new names are added as hidden products. Only the columns you keep in the file are changed. Photos are not imported.</small><br>
-  Columns: name, category, price, sale_price, cost, stock, low_stock_at, live (yes/no), keywords, options, description, sheet_name, notes, source_url<br><input id="imp" type="file" accept=".csv,text/csv"> <button data-im="1">Import</button><p id="imr"></p></div>
+  Columns: name, category, price, sale_price, cost, stock, low_stock_at, live (yes/no), preorder (yes/no), preorder_note, keywords, options, description, sheet_name, notes, source_url<br><input id="imp" type="file" accept=".csv,text/csv"> <button data-im="1">Import</button><p id="imr"></p></div>
   <div class="c"><small>Tip: download a full backup now and then (say once a month) and keep it in your Google Drive.</small></div>`;
 }
 const T={o:orders,p:prods,r:revs,s:reports,d:details,x:dataTab};
@@ -222,7 +222,7 @@ $('#m').onclick=async e=>{
     if(d.ex){
       if(d.ex=='b'){const o={exported:new Date().toISOString()};for(const t of ['products','product_costs','boxes','hamper_items','orders','reviews','shop_settings','price_history']){const {data,error}=await sb.from(t).select('*').range(0,9999);o[t]=error?('error: '+error.message):data}save(`mochi-backup-${today()}.json`,JSON.stringify(o,null,1),'application/json');return}
       if(d.ex=='p'){const [{data:p},{data:c}]=await Promise.all([sb.from('products').select('*').order('name'),sb.from('product_costs').select('*')]);const CR=Object.fromEntries((c||[]).map(x=>[x.product_id,x]));
-        save(`mochi-products-${today()}.csv`,toCSV(['name','category','price','sale_price','cost','stock','low_stock_at','live','keywords','options','description','sheet_name','notes','source_url'],(p||[]).map(x=>({...x,cost:(CR[x.id]||{}).cost_price,live:x.published?'yes':'no',options:fmtOpts(x.options),notes:(CR[x.id]||{}).notes,source_url:(CR[x.id]||{}).source_url}))))}
+        save(`mochi-products-${today()}.csv`,toCSV(['name','category','price','sale_price','cost','stock','low_stock_at','live','preorder','preorder_note','keywords','options','description','sheet_name','notes','source_url'],(p||[]).map(x=>({...x,preorder:x.preorder?'yes':'no',cost:(CR[x.id]||{}).cost_price,live:x.published?'yes':'no',options:fmtOpts(x.options),notes:(CR[x.id]||{}).notes,source_url:(CR[x.id]||{}).source_url}))))}
       if(d.ex=='o'){const {data}=await sb.from('orders').select('*').order('created_at',{ascending:false}).range(0,9999);
         save(`mochi-orders-${today()}.csv`,toCSV(['ref','date','customer','phone','email','address','status','items','items_total','discount','delivery','total_due','paid','balance','pay_method','customer_note','note','source','archived'],(data||[]).map(o=>{const c=calc(o);return {ref:o.ref,date:o.created_at.slice(0,10),customer:o.customer_name,phone:o.phone,email:o.email,address:o.address,status:o.status,items:o.items.map(i=>i.qty+'x '+i.name).join('; '),items_total:o.total,discount:o.discount,delivery:o.shipping_fee,total_due:c.tot,paid:c.paid,balance:c.bal,pay_method:o.pay_method,customer_note:o.customer_note,note:o.note,source:o.source,archived:o.archived?'yes':'no'}})))}
     }
@@ -243,6 +243,8 @@ $('#m').onclick=async e=>{
         if(has('stock')&&num('stock')!=null)pt.stock=num('stock');
         if(has('low_stock_at')&&num('low_stock_at')!=null)pt.low_stock_at=num('low_stock_at');
         if(has('live'))pt.published=/^(yes|y|true|1|live)$/i.test(r('live'));
+        if(has('preorder'))pt.preorder=/^(yes|y|true|1)$/i.test(r('preorder'));
+        if(has('preorder_note'))pt.preorder_note=r('preorder_note')||null;
         if(has('keywords'))pt.keywords=r('keywords')||null;
         if(has('options'))pt.options=parseOpts(r('options'));
         if(has('description'))pt.description=r('description')||null;
@@ -273,7 +275,7 @@ $('#m').onclick=async e=>{
     }
     if(e.target.id=='add'){
       const {data,error}=await sb.from('products').insert({name:g('n'),category:g('k').trim().toLowerCase(),price:+g('pr'),stock:+g('st')||0,low_stock_at:+g('lo')||3,season:g('se')||null,sheet_name:g('sn')||null,
-        live_from:g('lf')?new Date(g('lf')).toISOString():null,live_until:g('lu')?new Date(g('lu')).toISOString():null,published:$('#pu').checked,in_builder:$('#ib').checked,
+        live_from:g('lf')?new Date(g('lf')).toISOString():null,live_until:g('lu')?new Date(g('lu')).toISOString():null,published:$('#pu').checked,in_builder:$('#ib').checked,preorder:$('#po').checked,preorder_note:g('pnote').trim()||null,
         keywords:g('kw').trim()||null,options:parseOpts(g('ox')),image_url:await up($('#im').files[0]),cutout_url:await up($('#cu').files[0])}).select().single();
       if(error)throw error;
       if(g('co')||g('nx')||g('ln'))await sb.from('product_costs').insert({product_id:data.id,cost_price:g('co')?+g('co'):null,notes:g('nx').trim()||null,source_url:g('ln').trim()||null});
@@ -281,7 +283,7 @@ $('#m').onclick=async e=>{
     }
     if(d.s){
       const c=e.target.closest('.c'),v=k=>c.querySelector(k).value;
-      const {error}=await sb.from('products').update({price:+v('.p'),sale_price:v('.sp')===''?null:+v('.sp'),stock:+v('.s'),published:c.querySelector('.pb').checked,sheet_name:v('.sn').trim()||null,in_builder:c.querySelector('.ib').checked,category:v('.ct'),keywords:v('.kw').trim()||null,options:parseOpts(v('.ox'))}).eq('id',d.s);
+      const {error}=await sb.from('products').update({price:+v('.p'),sale_price:v('.sp')===''?null:+v('.sp'),stock:+v('.s'),published:c.querySelector('.pb').checked,sheet_name:v('.sn').trim()||null,in_builder:c.querySelector('.ib').checked,category:v('.ct'),keywords:v('.kw').trim()||null,options:parseOpts(v('.ox')),preorder:c.querySelector('.po').checked,preorder_note:v('.pnote').trim()||null}).eq('id',d.s);
       if(error)throw error;
       await sb.from('product_costs').upsert({product_id:d.s,cost_price:v('.co')===''?null:+v('.co'),notes:v('.nx').trim()||null,source_url:v('.ln').trim()||null});
       prods();
