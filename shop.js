@@ -15,7 +15,7 @@ const drawer=v=>$('#dr').classList.toggle('open',v);
 function draw(){
   try{localStorage.setItem('mc',JSON.stringify(cart))}catch(e){}
   $('#cc').textContent=cart.reduce((a,i)=>a+i.q,0);
-  $('#cl').innerHTML=cart.length?cart.map((i,k)=>`<div class="li">${i.img?`<img src="${esc(i.img)}" alt="">`:''}<div class="g1"><b>${esc(i.n)}${i.o?` <span class="mut sm">(${esc(i.o)})</span>`:''}</b>${i.pre?' <span class="badge pk">Pre-order</span>':''}<div class="mut sm">Qty ${i.q}</div></div><div style="text-align:right"><b class="price">${R(i.p*i.q)}</b><br><button class="lk" data-k="${k}">Remove</button></div></div>`).join(''):'<p class="mut">Nothing here yet. Go find something cute.</p>';
+  $('#cl').innerHTML=cart.length?cart.map((i,k)=>`<div class="li">${i.img?`<img src="${esc(i.img)}" alt="">`:''}<div class="g1"><b>${esc(i.n)}${i.o?` <span class="mut sm">(${esc(i.o)})</span>`:''}</b>${i.pre?' <span class="badge pk">Pre-order</span>':''}<div class="mut sm">Qty ${i.q}${i.box?` · includes ${R(i.fee??200)} gift box &amp; processing fee`:''}</div></div><div style="text-align:right"><b class="price">${R(i.p*i.q)}</b><br><button class="lk" data-k="${k}">Remove</button></div></div>`).join(''):'<p class="mut">Nothing here yet. Go find something cute.</p>';
   $('#ct').textContent=R(cart.reduce((a,i)=>a+i.p*i.q,0));
   const pr=cart.filter(i=>i.pre);$('#pn').hidden=!pr.length;$('#pn').innerHTML=pr.length?'<b>Pre-order items in your cart.</b> '+[...new Set(pr.map(i=>i.pn).filter(Boolean))].map(esc).join(' · ')+' We’ll message you the exact wait time.':'';
 }
@@ -49,11 +49,11 @@ function bld(){
   $('#sz').innerHTML=Object.entries(BX).map(([k,v])=>`<button class="pill ${k==sz?'on':''}" data-s="${esc(k)}">${esc(k)} · ${v[0]}</button>`).join('');
   $('#slots').innerHTML=Array.from({length:b[0]},(_,i)=>{const p=sel[i];return p?`<button class="slot f" data-x="${i}">${im(p)?`<img src="${esc(im(p))}" alt="">`:'🎁'}<span>${esc(p.name)}</span></button>`:'<div class="slot"><span class="ms">add</span></div>'}).join('');
   $('#tr').innerHTML=T.map((p,i)=>`<button class="tr" data-p="${i}">${im(p)?`<img src="${esc(im(p))}" alt="">`:'<span class="ms">redeem</span>'}<span><b>${esc(p.name)}</b><br><small>${R(eff(p))}</small></span></button>`).join('')||'<p class="mut">Treats show up here once products are live.</p>';
-  $('#bt').textContent=R(b[1]+fee()+sel.reduce((a,p)=>a+eff(p),0));$('#bn').textContent='Live hamper price'+(fee()?` (includes gift box ${R(fee())})`:'');
+  $('#bt').textContent=R(b[1]+fee()+sel.reduce((a,p)=>a+eff(p),0));$('#bn').textContent='Live hamper price';const it=sel.reduce((a,p)=>a+eff(p),0);$('#bf').innerHTML=`Treats ${R(it)} + gift box &amp; processing fee ${R(b[1]+fee())}`;
 }
 $('#ba').onclick=()=>{
   if(!sel.length)return;const ids={};sel.forEach(p=>ids[p.id]=(ids[p.id]||0)+1);
-  put({box:sz,ids,n:sz+' custom hamper ('+sel.map(p=>p.name).join(', ')+')',p:BX[sz][1]+fee()+sel.reduce((a,p)=>a+eff(p),0),img:im(sel[0])});
+  put({box:sz,ids,n:sz+' custom hamper ('+sel.map(p=>p.name).join(', ')+')',p:BX[sz][1]+fee()+sel.reduce((a,p)=>a+eff(p),0),img:im(sel[0]),fee:BX[sz][1]+fee()});
   sel=[];bld();
 };
 
