@@ -30,7 +30,7 @@ nav a{min-height:44px;display:inline-flex;align-items:center;color:var(--mut);fo
 @media(min-width:768px){.hd{padding:16px 24px}nav{width:auto;order:0;gap:32px}}
 .hero{display:grid;gap:24px;padding:24px 0}.hero .col{align-items:flex-start}.hero p{max-width:56ch;font-size:18px;line-height:28px}
 @media(min-width:768px){.hero{grid-template-columns:1fr 1fr;align-items:center;gap:32px;padding:56px 0}}
-.art svg{width:100%;display:block}
+.art{overflow:hidden;padding:0}.art img{width:100%;height:100%;min-height:320px;max-height:480px;object-fit:cover;display:block}
 .it{transform:translateY(calc(var(--y)*var(--p,0)));opacity:calc(var(--p,0)*4)}
 #lid{transform-box:fill-box;transform-origin:0 100%;transform:translate(calc(-30px*var(--p,0)),calc(-120px*var(--p,0))) rotate(calc(-18deg*var(--p,0)))}
 .sw{display:flex;gap:12px;margin:8px 0}.sw button{width:40px;height:40px;min-height:40px;border-radius:50%;padding:0;border:3px solid #fff;box-shadow:0 0 0 2px var(--p)}.sw button.on{box-shadow:0 0 0 4px var(--s)}
@@ -76,16 +76,11 @@ footer{background:var(--p);color:#fff;padding:32px 0;text-align:center}footer .l
 <h1>Curated hampers that open like a surprise</h1>
 <p class="mut">Thoughtful Sri Lankan gifting: seasonal keepsake boxes, imported handbags, charms, candles and custom event favors tied with satin ribbon.</p>
 <div class="row"><a class="btn" href="#shop">Shop all treats</a><a class="btn soft" href="#build">Build your own</a></div></div>
-<div class="card art"><svg viewBox="0 0 400 340" aria-hidden="true">
-<text class="it" x="95" y="240" font-size="52" style="--y:-190px">🧴</text><text class="it" x="165" y="240" font-size="60" style="--y:-225px">🎀</text><text class="it" x="240" y="240" font-size="52" style="--y:-185px">👜</text><text class="it" x="130" y="240" font-size="40" style="--y:-140px">✨</text><text class="it" x="215" y="240" font-size="44" style="--y:-150px">💄</text>
-<rect x="60" y="190" width="280" height="140" rx="26" fill="#7B1E36"/><rect x="185" y="190" width="30" height="140" fill="#F2C9D3"/>
-<text x="200" y="290" text-anchor="middle" font-family="Fredoka" font-size="26" fill="#F8EADD">M&amp;Co.</text>
-<g id="lid"><rect x="46" y="156" width="308" height="48" rx="20" fill="#5E1528"/><rect x="185" y="156" width="30" height="48" fill="#F2C9D3"/><ellipse cx="170" cy="144" rx="30" ry="17" fill="#F2C9D3" transform="rotate(-18 170 144)"/><ellipse cx="230" cy="144" rx="30" ry="17" fill="#F2C9D3" transform="rotate(18 230 144)"/><circle cx="200" cy="150" r="11" fill="#C9475F"/></g></svg></div>
+<div class="card art"><img src="hero.jpg" alt="A gift hamper from Mochi &amp; Co." fetchpriority="high"></div>
 </div></div>
 <section class="s"><div class="wrap"><h2>Shop by category</h2><div class="tiles" id="tl"></div></div></section>
 <section class="s" id="hampers" hidden><div class="wrap"><div class="row sb"><div><h2 style="margin:0">Seasonal hampers</h2><p class="mut">Limited-edition boxes curated for each season.</p></div><button class="lk" data-c="hamper" style="font-size:16px">View all</button></div><div class="grid" id="hg" style="margin-top:24px"></div></div></section>
 <section class="s" id="shop"><div class="wrap"><h2>Shop all treats</h2><div class="srch"><label class="sbx"><span class="ms">search</span><input id="q" type="search" placeholder="Search: bag, perfume, birthday gift…" aria-label="Search products"></label><select id="so" aria-label="Sort"><option value="">Sort: Featured</option><option value="lo">Price: low to high</option><option value="hi">Price: high to low</option><option value="az">Name A to Z</option></select></div><div class="pills" id="sc" style="margin-bottom:24px"></div><p class="mut" id="sr" hidden></p><div class="grid" id="sp"></div></div></section>
-<section class="s" id="bg" hidden><div class="wrap"><div class="card" style="display:grid;gap:24px;align-items:center;padding:24px"><div class="col" style="gap:8px;align-items:flex-start"><span class="badge">Imported bags</span><h2>Pick your shade</h2><p class="mut">Scroll and the tote turns. Tap a colour, then browse the real ones.</p><div class="sw" id="sw"></div><button class="btn" data-c="bag">Shop all bags</button></div><div id="bag"><svg viewBox="0 0 300 280" aria-hidden="true"><path d="M95 105C95 20 205 20 205 105" fill="none" stroke="#5E1528" stroke-width="12" stroke-linecap="round"/><path d="M40 100h220l22 150q2 22-20 22H38q-22 0-20-22z" fill="var(--bag)"/><path d="M40 100h220l8 55H32z" fill="#000" opacity=".14"/><circle cx="150" cy="150" r="14" fill="#F2C9D3" stroke="#F8EADD" stroke-width="4"/></svg></div></div></div></section>
 <section class="wrap" style="padding-bottom:56px"><div class="band"><div class="col" style="gap:8px;align-items:flex-start"><span class="badge">Custom gifting</span><h2>Build your own hamper</h2><p>Choose a box size, tap in your favourite treats, and watch your custom gift come together.</p></div><a class="btn" href="#build">Start building</a></div></section>
 <section class="s" id="build"><div class="wrap"><h2>Build your own hamper</h2><div class="bld">
 <div class="box"><div class="slots" id="slots"></div></div>

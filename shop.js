@@ -55,9 +55,6 @@ $('#ba').onclick=()=>{
   sel=[];bld();
 };
 
-/* bag colours */
-const C=['#7B1E36','#6F7A3B','#F2C9D3','#F3D9C4'];
-$('#sw').innerHTML=C.map((c,i)=>`<button style="background:${c}" class="${i?'':'on'}" data-w="${c}" aria-label="Colour ${i+1}"></button>`).join('');
 
 /* clicks */
 document.addEventListener('click',e=>{
@@ -69,7 +66,6 @@ document.addEventListener('click',e=>{
   else if(t=g('[data-s]')){sz=t.dataset.s;bld()}
   else if(t=g('[data-p]')){const p=T[+t.dataset.p];if(p&&sel.length<BX[sz][0]){sel.push(p);bld()}}
   else if(t=g('[data-x]')){sel.splice(+t.dataset.x,1);bld()}
-  else if(t=g('[data-w]')){$('#bg').style.setProperty('--bag',t.dataset.w);$$('[data-w]').forEach(b=>b.classList.toggle('on',b==t))}
   else if(g('#cb,#nc')){e.preventDefault();drawer(true)}
   else if(g('#cx'))drawer(false);
 });
@@ -116,7 +112,6 @@ $('#rs').onclick=async()=>{
 /* scroll: the hamper opens, the tote turns */
 function sc(){
   const a=$('.art');if(a)a.style.setProperty('--p',reduce?1:cl(scrollY/(innerHeight*.6)));
-  const b=$('#bg');if(b&&!b.hidden){const r=b.getBoundingClientRect();$('#bag').style.transform=reduce?'none':`perspective(700px) rotateY(${-40+cl((innerHeight-r.top)/(innerHeight+r.height))*320}deg)`}
 }
 addEventListener('scroll',()=>requestAnimationFrame(sc),{passive:true});
 
@@ -129,7 +124,6 @@ try{
   const ks=Object.keys(BX);sz=ks[Math.min(1,ks.length-1)]||'';
   shop();bld();
   const hs=P.filter(p=>p.category=='hamper').slice(0,3);$('#hampers').hidden=!hs.length;$('#hg').innerHTML=hs.map(card).join('');
-  $('#bg').hidden=!P.some(p=>p.category=='bag');
   const rv=c.data||[];
   $('#rg').innerHTML=rv.length?rv.slice(0,6).map(r=>`<article class="card col"><div class="stars">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</div><p>${esc(r.body)}</p><b class="sm">${esc(r.name)}</b></article>`).join(''):'<p class="mut">No reviews yet. Be the first to leave one below.</p>';
   const wn=v=>{const n=String(v).replace(/\D/g,'');return n.startsWith('0')?'94'+n.slice(1):n};
