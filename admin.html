@@ -135,8 +135,8 @@ const L=n=>'Rs. '+(+n||0).toLocaleString('en-LK',{maximumFractionDigits:2});
 const calc=o=>{const tot=+o.total-(+o.discount||0)+(+o.shipping_fee||0),paid=+o.amount_paid||0,bal=tot-paid;return{tot,paid,bal,st:bal<=0&&tot>0?'Paid':paid>0?'Partial':'Unpaid'}};
 const dstr=o=>new Date(o.created_at).toLocaleDateString('en-GB');
 let SH={},cur=null;
-const SK=['phone','wa','ig','fb','tt','email','addr','bank','terms'];
-const SL={phone:'Contact number',wa:'WhatsApp',ig:'Instagram',fb:'Facebook',tt:'TikTok',email:'Email',addr:'Address (optional)',bank:'Bank / payment details (printed on invoices with a balance)',terms:'Footer note or terms'};
+const SK=['phone','wa','ig','fb','tt','email','addr','bank','terms','hamper_box_fee'];
+const SL={phone:'Contact number',wa:'WhatsApp',ig:'Instagram',fb:'Facebook',tt:'TikTok',email:'Email',addr:'Address (optional)',bank:'Bank / payment details (printed on invoices with a balance)',terms:'Footer note or terms',hamper_box_fee:'Gift box fee added to every custom hamper (Rs)'};
 const waTxt=o=>{const c=calc(o);return ['🎀 *Mochi & Co.* · Invoice #'+o.ref,'Date: '+dstr(o),'Customer: '+o.customer_name,'',...o.items.map(i=>'• '+i.qty+'× '+i.name+(i.price!=null?' – '+L(i.price*i.qty):'')),'','Items: '+L(o.total),+o.discount?'Discount: -'+L(o.discount):null,+o.shipping_fee?'Delivery: '+L(o.shipping_fee):null,'*Total: '+L(c.tot)+'*','Paid: '+L(c.paid),c.bal>0?'*Balance due: '+L(c.bal)+'*':'*Paid in full ✓*','','Thank you for shopping with Mochi & Co. ♡',SH.ig?'Instagram '+SH.ig:null].filter(x=>x!==null).join('\n')};
 async function loadSh(){const {data}=await sb.from('shop_settings').select('*').eq('id',1).maybeSingle();SH=data||{}}
 async function details(){
@@ -256,7 +256,7 @@ $('#m').onclick=async e=>{
     }
     if(d.x&&confirm('Cancel this order and put the stock back?')){await sb.rpc('cancel_order',{p_id:d.x});orders()}
     if(d.iv)showInv(d.iv);
-    if(d.shs){const u={id:1};SK.forEach(k=>u[k]=$('#sh-'+k).value||null);const {error}=await sb.from('shop_settings').upsert(u);if(error)throw error;SH=u;alert('Saved. These now appear on every invoice.')}
+    if(d.shs){const u={id:1};SK.forEach(k=>u[k]=k=='hamper_box_fee'?($('#sh-'+k).value===''?200:+$('#sh-'+k).value):($('#sh-'+k).value||null));const {error}=await sb.from('shop_settings').upsert(u);if(error)throw error;SH=u;alert('Saved. These now appear on every invoice.')}
     if(d.rg!=null){rng=+d.rg;reports()}
     if(d.ph){
       const {data}=await sb.from('price_history').select('*').eq('product_id',d.ph).order('changed_at',{ascending:false});

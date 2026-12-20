@@ -40,18 +40,19 @@ function shop(){
   $('#tl').innerHTML=cs.map(c=>`<button class="tile" data-c="${c}"><span class="ms">${ic(c)}</span>${nm(c)}</button>`).join('');
 }
 
-/* hamper builder */
+/* hamper builder: every custom hamper includes a gift box */
+const fee=()=>SH.hamper_box_fee==null?200:+SH.hamper_box_fee;
 function bld(){
   const b=BX[sz];if(!b){$('#build').hidden=true;return}
   sel=sel.slice(0,b[0]);
   $('#sz').innerHTML=Object.entries(BX).map(([k,v])=>`<button class="pill ${k==sz?'on':''}" data-s="${esc(k)}">${esc(k)} · ${v[0]}</button>`).join('');
   $('#slots').innerHTML=Array.from({length:b[0]},(_,i)=>{const p=sel[i];return p?`<button class="slot f" data-x="${i}">${im(p)?`<img src="${esc(im(p))}" alt="">`:'🎁'}<span>${esc(p.name)}</span></button>`:'<div class="slot"><span class="ms">add</span></div>'}).join('');
   $('#tr').innerHTML=T.map((p,i)=>`<button class="tr" data-p="${i}">${im(p)?`<img src="${esc(im(p))}" alt="">`:'<span class="ms">redeem</span>'}<span><b>${esc(p.name)}</b><br><small>${R(eff(p))}</small></span></button>`).join('')||'<p class="mut">Treats show up here once products are live.</p>';
-  $('#bt').textContent=R(b[1]+sel.reduce((a,p)=>a+eff(p),0));
+  $('#bt').textContent=R(b[1]+fee()+sel.reduce((a,p)=>a+eff(p),0));$('#bn').textContent='Live hamper price'+(fee()?` (includes gift box ${R(fee())})`:'');
 }
 $('#ba').onclick=()=>{
   if(!sel.length)return;const ids={};sel.forEach(p=>ids[p.id]=(ids[p.id]||0)+1);
-  put({box:sz,ids,n:sz+' custom hamper ('+sel.map(p=>p.name).join(', ')+')',p:BX[sz][1]+sel.reduce((a,p)=>a+eff(p),0),img:im(sel[0])});
+  put({box:sz,ids,n:sz+' custom hamper ('+sel.map(p=>p.name).join(', ')+')',p:BX[sz][1]+fee()+sel.reduce((a,p)=>a+eff(p),0),img:im(sel[0])});
   sel=[];bld();
 };
 
