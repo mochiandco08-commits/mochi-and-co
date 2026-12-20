@@ -119,7 +119,7 @@ addEventListener('scroll',()=>requestAnimationFrame(sc),{passive:true});
 draw();sc();
 try{
   const [a,b,c,d]=await Promise.all([sb.from('products').select('*').order('created_at'),sb.from('boxes').select('*'),sb.from('reviews').select('*').order('created_at',{ascending:false}),sb.from('shop_settings').select('*').eq('id',1).maybeSingle()]);
-  P=a.data||[];BX=Object.fromEntries((b.data||[]).map(x=>[x.name,[x.slots,+x.price]]));SH=d.data||{};
+  const now=new Date();P=(a.data||[]).filter(p=>p.published&&(!p.live_from||new Date(p.live_from)<=now)&&(!p.live_until||new Date(p.live_until)>now));BX=Object.fromEntries((b.data||[]).map(x=>[x.name,[x.slots,+x.price]]));SH=d.data||{};
   T=P.filter(p=>p.category!='hamper'&&p.in_builder!==false&&p.stock>0);
   const ks=Object.keys(BX);sz=ks[Math.min(1,ks.length-1)]||'';
   shop();bld();
