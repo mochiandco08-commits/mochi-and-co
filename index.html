@@ -94,17 +94,16 @@ footer{background:var(--p);color:#fff;padding:32px 0;text-align:center}footer .l
 </main>
 <footer><div class="wrap col" style="align-items:center;gap:8px"><span class="logo">Mochi &amp; Co.</span><span style="color:var(--pk)">soft little treats · Sri Lanka</span><div class="row" id="ft" style="justify-content:center;gap:16px"></div></div></footer>
 <aside id="dr" aria-label="Cart"><div class="row sb"><h2>Your cart</h2><button class="x" id="cx" aria-label="Close cart">×</button></div>
-<div class="card" id="cl"></div><p class="mut sm prebox" id="pn" hidden></p><div class="row sb"><b>Total</b><b class="price" id="ct" style="color:var(--p)"></b></div>
-<p class="mut sm shipnote">🚚 Delivery charges are not included. We’ll let you know the delivery charge when your order is being processed.</p>
+<div class="card" id="cl"></div><p class="mut sm prebox" id="pn" hidden></p><div class="row sb"><span>Items</span><span id="ci"></span></div><div class="row sb"><span>Delivery</span><span id="cd"></span></div><div class="row sb"><b>Total</b><b class="price" id="ct" style="color:var(--p)"></b></div>
+<p class="mut sm shipnote" id="sn2"></p>
 <div class="card col" id="f1"><h3>Delivery details</h3>
 <label class="fld">Full name<input id="cn" autocomplete="name"></label><label class="fld">Phone (WhatsApp)<input id="cp" type="tel" autocomplete="tel"></label>
 <label class="fld">Delivery address<textarea id="ca" rows="2"></textarea></label>
 <label class="fld">Note for us (optional)<textarea id="cno" rows="2" maxlength="500" placeholder="Gift message, colour wishes, delivery date…"></textarea></label>
 <div class="fld">Send my receipt via<div class="row"><button class="pill on" data-r="whatsapp">WhatsApp</button><button class="pill" data-r="email">Email</button></div></div>
 <label class="fld" id="fe" hidden>Email<input id="ce" type="email" autocomplete="email"></label>
-<button class="btn" id="co">Place order</button><p class="err" id="mg"></p></div>
-<div class="bank" id="bk" hidden><div class="row sb"><h3>Bank transfer</h3><span class="badge">LKR</span></div><div class="bd" id="bi"></div>
-<label class="up"><span class="ms">upload_file</span><span id="sn">Upload bank transfer slip</span><span class="sm mut">JPG, PNG or PDF</span><input type="file" id="sl" accept="image/*,.pdf" hidden></label><button class="btn" id="pd">I’ve paid</button><p class="err" id="mg2"></p></div>
+<button class="btn" id="co">Place order</button><p class="mut sm" style="text-align:center">No payment needed now. We’ll message you a private link to pay and upload your slip.</p><p class="err" id="mg"></p></div>
+<div class="bank" id="bk" hidden><div class="bd" id="bi"></div></div>
 </aside>
-<script src="config.js?v=20261220g"></script><script type="module" src="shop.js?v=20261220g"></script>
+<script src="config.js?v=20261220h"></script><script type="module" src="shop.js?v=20261220h"></script>
 </body></html>

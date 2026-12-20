@@ -11,12 +11,16 @@ let cart=[],P=[],T=[],BX={},cat='all',ref='',rc='whatsapp',sz='',sel=[],SH={};
 try{cart=JSON.parse(localStorage.getItem('mc')||'[]')}catch(e){}
 
 /* cart */
+const ship=()=>SH.shipping_fee==null?500:+SH.shipping_fee;
 const drawer=v=>$('#dr').classList.toggle('open',v);
 function draw(){
   try{localStorage.setItem('mc',JSON.stringify(cart))}catch(e){}
   $('#cc').textContent=cart.reduce((a,i)=>a+i.q,0);
   $('#cl').innerHTML=cart.length?cart.map((i,k)=>`<div class="li">${i.img?`<img src="${esc(i.img)}" alt="">`:''}<div class="g1"><b>${esc(i.n)}${i.o?` <span class="mut sm">(${esc(i.o)})</span>`:''}</b>${i.pre?' <span class="badge pk">Pre-order</span>':''}<div class="mut sm">Qty ${i.q}${i.box?` · includes gift box ${R(i.box_fee??200)} + processing ${R(i.proc??0)}`:''}</div></div><div style="text-align:right"><b class="price">${R(i.p*i.q)}</b><br><button class="lk" data-k="${k}">Remove</button></div></div>`).join(''):'<p class="mut">Nothing here yet. Go find something cute.</p>';
-  $('#ct').textContent=R(cart.reduce((a,i)=>a+i.p*i.q,0));
+  const it=cart.reduce((a,i)=>a+i.p*i.q,0),hh=cart.some(i=>i.box||i.h),sf=hh?0:ship();
+  $('#ci').textContent=R(it);$('#cd').textContent=!cart.length?'':hh?'To be confirmed':R(sf);
+  $('#ct').textContent=R(it+sf)+(hh&&cart.length?' + delivery':'');
+  $('#sn2').textContent=!cart.length?'':hh?'🚚 Your order has a hamper, so we’ll confirm your delivery charge when we process it and message you the final total.':`🚚 Delivery is ${R(ship())} for orders without a hamper.`;
   const pr=cart.filter(i=>i.pre);$('#pn').hidden=!pr.length;$('#pn').innerHTML=pr.length?'<b>Pre-order items in your cart.</b> '+[...new Set(pr.map(i=>i.pn).filter(Boolean))].map(esc).join(' · ')+' We’ll message you the exact wait time.':'';
 }
 const put=it=>{const f=!it.box&&cart.find(i=>i.id==it.id&&!i.box&&(i.o||'')==(it.o||''));f?f.q++:cart.push({q:1,...it});draw();drawer(true)};
@@ -62,7 +66,7 @@ $('#ba').onclick=()=>{
 document.addEventListener('click',e=>{
   const g=s=>e.target.closest(s);let t;
   if(t=g('[data-c]')){cat=t.dataset.c;$('#q').value='';shop();$('#shop').scrollIntoView({behavior:'smooth'})}
-  else if(t=g('[data-id]')){const p=P.find(x=>x.id==t.dataset.id);if(p&&(p.category=='hamper'||p.preorder||p.stock>0)){const o=[...t.closest('.pc').querySelectorAll('.op')].map(s=>s.value).join(' / ');put({id:p.id,n:p.name,p:eff(p),img:im(p),o,pre:!!p.preorder&&p.category!='hamper',pn:p.preorder_note||''})}}
+  else if(t=g('[data-id]')){const p=P.find(x=>x.id==t.dataset.id);if(p&&(p.category=='hamper'||p.preorder||p.stock>0)){const o=[...t.closest('.pc').querySelectorAll('.op')].map(s=>s.value).join(' / ');put({id:p.id,n:p.name,p:eff(p),img:im(p),o,h:p.category=='hamper',pre:!!p.preorder&&p.category!='hamper',pn:p.preorder_note||''})}}
   else if(t=g('[data-k]')){cart.splice(+t.dataset.k,1);draw()}
   else if(t=g('[data-r]')){rc=t.dataset.r;$$('[data-r]').forEach(b=>b.classList.toggle('on',b==t));$('#fe').hidden=rc!='email'}
   else if(t=g('[data-s]')){sz=t.dataset.s;bld()}
@@ -72,7 +76,6 @@ document.addEventListener('click',e=>{
   else if(g('#cx'))drawer(false);
 });
 $('#q').oninput=()=>shop();$('#so').onchange=()=>shop();
-$('#sl').onchange=e=>{$('#sn').textContent=e.target.files[0]?e.target.files[0].name:'Upload bank transfer slip'};
 
 /* checkout: real order in the database */
 const bank=()=>SH.bank?esc(SH.bank).replace(/\n/g,'<br>'):MC.bank;
@@ -87,19 +90,13 @@ $('#co').onclick=async()=>{
   const {data,error}=await sb.rpc('place_order',{p_name:$('#cn').value,p_phone:$('#cp').value,p_address:$('#ca').value,p_items:items,p_hampers:hampers,p_email:$('#ce').value||null,p_receipt:rc,p_note:$('#cno').value.trim()||null});
   if(error){$('#co').disabled=false;return m('Something in your cart just sold out. Remove it and try again.')}
   ref=data.ref;
-  $('#bi').innerHTML=`<p>Transfer <b>${R(data.total)}</b> to:</p><p>${bank()}</p><p>Reference: <b>${ref}</b></p><p class="mut sm">This amount does not include delivery. We’ll message you the delivery charge when your order is being processed.</p>`;
+  const total=+data.total+(+data.shipping||0);
+  $('#bi').innerHTML=`<h3>Thank you! 💌</h3><p>Your order <b>${esc(ref)}</b> is in.</p>`+(data.ship_tbc
+    ?`<p>Items total <b>${R(data.total)}</b>. Because your order has a hamper, we’ll confirm your delivery charge and message you the final total.</p>`
+    :`<p>Your total is <b>${R(total)}</b> including ${R(data.shipping)} delivery.</p>`)
+    +`<p>You don’t need to pay yet. We’ll message you shortly with a private link to pay by bank transfer and upload your slip for this order.</p>`;
+  cart.length=0;draw();$('#f1').hidden=true;$('#co').hidden=true;
   $('#bk').hidden=false;$('#bk').scrollIntoView({behavior:'smooth'});
-};
-$('#pd').onclick=async()=>{
-  const m=t=>$('#mg2').textContent=t;m('');
-  const f=$('#sl').files[0];if(!f)return m('Please add a photo of your transfer slip.');
-  const path=`${ref}/${Date.now()}-${f.name.replace(/[^\w.]/g,'_')}`;
-  const {error}=await sb.storage.from('slips').upload(path,f);
-  if(error)return m('Slip upload failed. Try a smaller photo.');
-  await sb.rpc('attach_slip',{p_ref:ref,p_path:path});
-  cart.length=0;draw();
-  $('#bk').innerHTML='<h3>Thank you! 💌</h3><p>We’ll check your slip and message you once it’s confirmed.</p>';
-  setTimeout(()=>location.reload(),6000);
 };
 
 /* reviews */

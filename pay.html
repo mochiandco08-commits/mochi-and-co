@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Your order | Mochi &amp; Co.</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Lato:wght@400;600;700&family=Playfair+Display:wght@500;600;700&family=Material+Symbols+Outlined&display=swap">
+<style>
+:root{--p:#7B1E36;--s:#6F7A3B;--bg:#F8EADD;--lo:#FDF5EE;--pk:#F2C9D3;--ink:#211A13;--mut:#4E453C;--ol:#80756B}
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:400 16px/26px Lato,sans-serif;-webkit-font-smoothing:antialiased;padding:24px 16px 48px}
+h1,h2,h3{font-family:'Playfair Display',serif;font-weight:600;color:var(--p)}
+.logo{font:600 24px Fredoka,sans-serif;color:var(--p);text-decoration:none;display:block;text-align:center;margin-bottom:16px}
+main{max-width:560px;margin:auto;display:flex;flex-direction:column;gap:16px}
+.card{background:#fff;border:1px solid var(--pk);border-radius:24px;padding:20px;box-shadow:0 1px 3px rgba(33,26,19,.12)}
+.mut{color:var(--mut)}.sm{font-size:14px}
+.r{display:flex;justify-content:space-between;gap:12px;padding:4px 0}.r.t{border-top:1px solid var(--pk);margin-top:6px;padding-top:10px;font-weight:700;font-size:18px;color:var(--p)}
+.bank{background:var(--pk);border-radius:20px;padding:16px;margin:12px 0}
+.up{border:2px dashed var(--p);background:#fff;border-radius:20px;padding:18px;text-align:center;cursor:pointer;display:block;color:var(--p);font-weight:700;margin:12px 0}
+.btn{min-height:48px;width:100%;border:0;border-radius:99px;background:var(--p);color:#fff;font:700 16px Lato,sans-serif;cursor:pointer}.btn:disabled{opacity:.5}
+.err{color:#BA1A1A;font-weight:700}.ok{color:var(--s);font-weight:700}
+.note{background:var(--lo);border:1px solid var(--pk);border-radius:16px;padding:12px 14px}
+</style></head><body>
+<a class="logo" href="index.html">Mochi &amp; Co.</a>
+<main id="m"><div class="card"><p class="mut">Loading your order…</p></div></main>
+<script src="config.js?v=20261220h"></script>
+<script type="module">
+import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm';
+const sb=createClient(MC.url,MC.key),$=s=>document.querySelector(s);
+const R=n=>'Rs. '+(+n||0).toLocaleString('en-US');
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const q=new URLSearchParams(location.search),ref=q.get('ref')||'',k=q.get('k')||'';
+const m=$('#m');
+const card=h=>m.innerHTML=h;
+const {data:o,error}=await sb.rpc('order_for_pay',{p_ref:ref,p_token:k});
+if(error||!o){card('<div class="card"><h2>We couldn’t open this order</h2><p class="mut">This link doesn’t look right. Please use the link from your latest message, or message us and we’ll help.</p></div>')}
+else{
+  const {data:sh}=await sb.from('shop_settings').select('bank,phone,wa').eq('id',1).maybeSingle();
+  const bank=(sh&&sh.bank)?esc(sh.bank).replace(/\n/g,'<br>'):MC.bank;
+  const grand=+o.total-(+o.discount||0)+(+o.shipping||0),due=grand-(+o.paid||0);
+  const waiting=o.status=='received'||(o.ship_tbc&&!(+o.shipping>0));
+  const first=esc(String(o.name).split(' ')[0]);
+  const items=o.items.map(i=>`<div class="r"><span>${i.qty} × ${esc(i.name)}</span><span>${i.price!=null?R(i.price*i.qty):''}</span></div>`).join('');
+  const sums=`<div class="r"><span>Items</span><span>${R(o.total)}</span></div>${+o.discount?`<div class="r"><span>Discount</span><span>-${R(o.discount)}</span></div>`:''}<div class="r"><span>Delivery</span><span>${waiting&&o.ship_tbc?'To be confirmed':R(o.shipping)}</span></div>${+o.paid?`<div class="r"><span>Paid so far</span><span>-${R(o.paid)}</span></div>`:''}<div class="r t"><span>${due>0?'Amount to pay':'Total'}</span><span>${R(due>0?due:grand)}</span></div>`;
+  let body='';
+  if(o.status=='cancelled')body='<p class="err">This order was cancelled. Message us if that’s a surprise.</p>';
+  else if(waiting)body='<div class="note">We’re still confirming your delivery charge. We’ll message you as soon as your order is ready to pay, with this same link.</div>';
+  else if(due<=0)body='<p class="ok">Paid in full. Thank you! 💌</p>';
+  else body=`<h3>Pay by bank transfer</h3><div class="bank">${bank}<br><b>Reference: ${esc(o.ref)}</b></div>
+    ${o.slip?'<p class="ok">✓ We have your slip. We’ll confirm your payment soon. You can send a different photo below if needed.</p>':''}
+    <label class="up"><span id="sn">Tap to add a photo of your transfer slip</span><br><span class="sm mut">JPG, PNG or PDF</span><input type="file" id="sl" accept="image/*,.pdf" hidden></label>
+    <button class="btn" id="go">Send my slip</button><p class="err" id="er"></p>`;
+  card(`<div class="card"><h1>Hi ${first} ♡</h1><p class="mut">Order <b>${esc(o.ref)}</b></p></div>
+  <div class="card">${items}<div style="height:8px"></div>${sums}</div>
+  <div class="card">${body}</div>
+  <p class="mut sm" style="text-align:center">${sh&&sh.phone?'Questions? '+esc(sh.phone):''}</p>`);
+  const sl=$('#sl');
+  if(sl){
+    sl.onchange=()=>$('#sn').textContent=sl.files[0]?sl.files[0].name:'Tap to add a photo of your transfer slip';
+    $('#go').onclick=async()=>{
+      const e=t=>$('#er').textContent=t;e('');
+      const f=sl.files[0];if(!f)return e('Please add a photo of your transfer slip.');
+      if(f.size>8e6)return e('That file is too big. Please use a smaller photo.');
+      $('#go').disabled=true;
+      const path=`${o.ref}/${Date.now()}-${f.name.replace(/[^\w.]/g,'_')}`;
+      const up=await sb.storage.from('slips').upload(path,f);
+      if(up.error){$('#go').disabled=false;return e('Upload failed. Please try a smaller photo.')}
+      const r=await sb.rpc('attach_slip',{p_ref:o.ref,p_path:path,p_token:k});
+      if(r.error){$('#go').disabled=false;return e('Something went wrong. Please try again.')}
+      card('<div class="card"><h2>Thank you! 💌</h2><p class="mut">We’ve got your slip for order '+esc(o.ref)+'. We’ll message you once your payment is confirmed.</p></div>');
+    };
+  }
+}
+</script></body></html>
