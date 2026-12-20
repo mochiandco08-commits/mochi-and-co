@@ -3,21 +3,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Mochi &amp; Co. owner</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chewy&family=Quicksand:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chewy&family=Fredoka:wght@600&family=Lato:wght@400;600;700&family=Playfair+Display:wght@600&display=swap">
 <style>
 [hidden]{display:none!important}
 *{box-sizing:border-box}
-body{margin:0;background:#f8eadd;color:#4a1426;font:500 15px/1.5 Quicksand,system-ui,sans-serif}
-.logo{font:400 26px Chewy,cursive;color:#7b1e36}
-header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:2px dashed #f2c9d3}
-main,#lg{max-width:760px;margin:0 auto;padding:16px}
-button{font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:99px;padding:8px 16px;background:#7b1e36;color:#f8eadd;margin:2px}
-button.t{background:#f2c9d3;color:#7b1e36}button.on{background:#6f7a3b;color:#f8eadd}
-input,select{font:inherit;padding:7px 10px;border:2px solid #f2c9d3;border-radius:12px;background:#fff6ee;color:inherit;margin:3px 0;max-width:100%}
-input[type=number]{width:96px}
-.c{background:#fff6ee;border-radius:22px;padding:14px;margin:12px 0;box-shadow:0 6px 18px rgba(123,30,54,.12)}
-.c.low{border:3px solid #c9475f}
-small{opacity:.75}#er{color:#c9475f;font-weight:700}
+:root{--p:#7B1E36;--p2:#630925;--s:#6F7A3B;--bg:#F8EADD;--lo:#FDF5EE;--pk:#F2C9D3;--ink:#211A13;--mut:#4E453C}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/26px Lato,system-ui,sans-serif}
+.logo{font:600 22px Fredoka,sans-serif;color:var(--p)}
+h2,h3{font-family:'Playfair Display',serif;font-weight:600;color:var(--p)}
+header{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--pk);display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:12px 16px}
+.own{display:inline-block;background:#EBF8AB;color:#414B11;border-radius:99px;padding:2px 12px;font:700 13px/18px Lato,sans-serif;margin-left:6px}
+main,#lg{max-width:1152px;margin:0 auto;padding:24px 16px}
+button{font:600 16px/22px Lato,sans-serif;cursor:pointer;border:0;border-radius:99px;min-height:44px;padding:0 20px;background:var(--p);color:#fff;margin:2px}
+button:hover{background:var(--p2)}
+button.t{background:var(--pk);color:#2C141C}button.t:hover{background:#ecb9c6}
+#tb{display:flex;flex-wrap:wrap;gap:4px}#tb button.t{background:#fff;border:1px solid var(--pk);color:var(--ink)}#tb button.on{background:var(--p);color:#fff;border-color:var(--p)}
+input,select,textarea{font:400 16px Lato,sans-serif;min-height:44px;padding:0 12px;border:1px solid var(--pk);border-radius:12px;background:var(--lo);color:var(--ink);margin:3px 0;max-width:100%}
+textarea{padding:10px 12px}input:focus,select:focus,textarea:focus{outline:2px solid var(--p)}
+input[type=number]{width:104px}input[type=checkbox]{min-height:0;width:18px;height:18px;accent-color:var(--p);vertical-align:middle}input[type=file]{border:0;background:none;padding:0}
+.c{background:#fff;border:1px solid var(--pk);border-radius:24px;padding:16px;margin:16px 0;box-shadow:0 1px 3px rgba(33,26,19,.12)}.c.low{border:2px solid var(--p)}
+small{color:var(--mut)}#er{color:#BA1A1A;font-weight:700}
 #modal{position:fixed;inset:0;background:#3b1a24aa;display:none;justify-content:center;overflow:auto;padding:16px;z-index:50}
 #modal.on{display:flex}
 .sheet{background:#fff;width:100%;max-width:680px;border-radius:20px;padding:24px;height:fit-content}
@@ -35,9 +40,9 @@ small{opacity:.75}#er{color:#c9475f;font-weight:700}
 <input id="em" type="email" placeholder="Email"><br><input id="pw" type="password" placeholder="Password"><br>
 <button id="li">Log in</button><p id="er"></p></div>
 <div id="ap" hidden>
-<header><span class="logo">Mochi &amp;Co. owner</span>
-<span id="tb"><button class="t on" data-t="o">Orders</button><button class="t" data-t="p">Products</button><button class="t" data-t="r">Reviews</button><button class="t" data-t="s">Reports</button><button class="t" data-t="d">Shop details</button></span>
-<button id="out">Log out</button></header>
+<header><div><span class="logo">Mochi &amp;Co.</span><span class="own">Owner</span></div>
+<span id="tb"><button class="t on" data-t="o">Orders</button><button class="t" data-t="p">Products</button><button class="t" data-t="r">Reviews</button><button class="t" data-t="s">Reports</button><button class="t" data-t="d">Shop details</button><button class="t" data-t="x">Data</button></span>
+<button id="out" class="t">Log out</button></header>
 <main id="m"></main></div>
 <div id="modal"><div class="sheet" id="sheet"></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
@@ -49,37 +54,56 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const ST=['awaiting_payment','paid','packing','shipped','delivered'];
 let tab='o',cache=[];
 
-let arch=false;
+let arch=false,oq='',ofv='',PL=[];
+const parseOpts=t=>String(t||'').split(';').map(x=>{const [n,...r]=x.split(':');return {n:(n||'').trim(),v:r.join(':').split(',').map(y=>y.trim()).filter(Boolean)}}).filter(o=>o.n&&o.v.length);
+const fmtOpts=a=>(Array.isArray(a)?a:[]).map(o=>o.n+': '+o.v.join(', ')).join('; ');
+const effp=p=>p.sale_price!=null&&(!p.sale_ends||new Date(p.sale_ends)>new Date())?+p.sale_price:+p.price;
+const rowHTML=()=>`<div class="mi"><input list="pl" class="mnm" placeholder="Product or custom item" style="width:100%"><br>Qty <input class="mq" type="number" value="1" min="1" style="width:70px"> Price Rs <input class="mpr" type="number" placeholder="0"> <button class="t" data-mrm="1">Remove</button></div>`;
+function applyOF(){const q=($('#oq')?.value||'').toLowerCase().trim(),f=$('#of')?.value||'';oq=q;ofv=f;document.querySelectorAll('#m .c[data-st]').forEach(c=>c.hidden=!((!q||c.dataset.n.includes(q))&&(!f||c.dataset.st==f)))}
 const wa=(o,t)=>{let n=String(o.phone||'').replace(/\D/g,'');if(n.startsWith('0'))n='94'+n.slice(1);return 'https://wa.me/'+n+'?text='+encodeURIComponent(t)};
 const bankTxt=()=>MC.bank.replace(/<br>/g,'\n').replace(/&amp;/g,'&');
 const inv=o=>waTxt(o);
 
 async function orders(){
-  const {data}=await sb.from('orders').select('*').eq('archived',arch).order('created_at',{ascending:false});
+  const [{data},{data:pl}]=await Promise.all([sb.from('orders').select('*').eq('archived',arch).order('created_at',{ascending:false}),sb.from('products').select('id,name,price,sale_price,sale_ends').order('name')]);PL=pl||[];
   const rows=await Promise.all((data||[]).map(async o=>{
     let s='';if(o.slip_path){const {data:u}=await sb.storage.from('slips').createSignedUrl(o.slip_path,3600);if(u)s=`<a href="${u.signedUrl}" target="_blank">View slip</a> `}
     const act=o.status=='cancelled'?'<b>cancelled</b>':`<select data-o="${o.id}">${ST.map(x=>`<option ${x==o.status?'selected':''}>${x}</option>`).join('')}</select> <button class="t" data-x="${o.id}">Cancel and restock</button>`;
     const w=o.receipt_via=='whatsapp';
     const wl=w?`<br><a href="${wa(o,'Hi '+o.customer_name+'! Your Mochi & Co. order '+o.ref+' is now: '+o.status.replace(/_/g,' ')+'.')}" target="_blank">Send status on WhatsApp</a>${o.invoice_sent_at?` · <a href="${wa(o,inv(o))}" target="_blank">Send invoice on WhatsApp</a>`:''}`:'';
-    return `<div class="c" data-tot="${o.total}"><b>${o.ref}</b> · ${R(o.total)} <span class="tg ${calc(o).st}">${calc(o).st}</span> · <small>${new Date(o.created_at).toLocaleString()}</small><br>${esc(o.customer_name)} · ${esc(o.phone)}${o.email?' · '+esc(o.email):''}<br>${esc(o.address)}<br>${o.items.map(i=>i.qty+'× '+esc(i.name)).join(', ')}<br><small>Receipt by ${o.receipt_via}${w?' (use the WhatsApp links)':' (sent automatically)'}</small><br>${s}${act}<br>
+    return `<div class="c" data-tot="${o.total}" data-st="${o.status}" data-n="${esc((o.ref+' '+o.customer_name+' '+o.phone+' '+(o.email||'')+' '+o.items.map(i=>i.name).join(' ')).toLowerCase())}"><b>${o.ref}</b>${o.source=='manual'?' <small>(manual)</small>':''} · ${R(o.total)} <span class="tg ${calc(o).st}">${calc(o).st}</span> · <small>${new Date(o.created_at).toLocaleString()}</small><br>${esc(o.customer_name)} · ${esc(o.phone)}${o.email?' · '+esc(o.email):''}<br>${esc(o.address)}<br>${o.items.map(i=>i.qty+'× '+esc(i.name)).join(', ')}${o.customer_note?`<br><b>Customer note:</b> ${esc(o.customer_note)}`:''}<br><small>Receipt by ${o.receipt_via}${w?' (use the WhatsApp links)':' (sent automatically)'}</small><br>${s}${act}<br>
     Shipping Rs <input class="sf" type="number" value="${o.shipping_fee}"> Discount Rs <input class="dc" type="number" value="${o.discount}"><br>Paid Rs <input class="pd" type="number" value="${o.amount_paid}"> <select class="pm">${['Bank transfer','Cash','Card','Cash on delivery'].map(m=>`<option ${m==o.pay_method?'selected':''}>${m}</option>`).join('')}</select> <button class="t" data-pf="${o.id}">Paid in full</button><br><input class="nt" placeholder="Note on invoice (optional)" value="${esc(o.note)}" style="width:100%"><br><button class="t" data-fee="${o.id}">Save amounts</button> <button class="t" data-iv="${o.id}">View invoice</button> <button data-inv="${o.id}">Send invoice</button>${o.invoice_sent_at?' <small>sent '+new Date(o.invoice_sent_at).toLocaleDateString()+'</small>':''}${wl}<br>
     <button class="t" data-ar="${o.id}">${arch?'Unarchive':'Archive'}</button></div>`}));
-  $('#m').innerHTML=`<button class="t" data-av="1">${arch?'Show active orders':'Show archived orders'}</button>`+(rows.join('')||'<p>No orders here.</p>');
+  const manual=`<details class="c" id="mo"><summary><b>+ New manual order</b> <small>(Instagram, WhatsApp, in person)</small></summary><datalist id="pl">${PL.map(p=>`<option value="${esc(p.name)}">`).join('')}</datalist>
+  <input id="mn" placeholder="Customer name" style="width:100%"><br><input id="mp" placeholder="Phone" style="width:100%"><br><input id="ma" placeholder="Address (optional)" style="width:100%">
+  <div id="mr">${rowHTML()}</div><button class="t" data-mi="1">+ Add item</button><br>
+  Delivery Rs <input id="msf" type="number" value="0"><br>
+  Payment <select id="mpay"><option value="none">Not paid yet (pay later)</option><option value="half">50% deposit</option><option value="full">Paid in full</option><option value="custom">Custom amount</option></select> <input id="mpa" type="number" placeholder="Amount paid" hidden> <select id="mpm">${['Bank transfer','Cash','Card','Cash on delivery'].map(m=>`<option>${m}</option>`).join('')}</select><br>
+  <input id="mnt" placeholder="Note on invoice (optional)" style="width:100%"><br><button data-mo="1">Create order</button></details>`;
+  const flt=`<div class="c"><input id="oq" placeholder="Search ref, name, phone or item" value="${esc(oq)}" style="width:100%"><br><select id="of"><option value="">All statuses</option>${[...ST,'cancelled'].map(x=>`<option ${x==ofv?'selected':''} value="${x}">${x.replace(/_/g,' ')}</option>`).join('')}</select></div>`;
+  $('#m').innerHTML=`<button class="t" data-av="1">${arch?'Show active orders':'Show archived orders'}</button>`+(arch?'':manual)+flt+(rows.join('')||'<p>No orders here.</p>');applyOF();
 }
 
+const BASE=['hamper','bag','charm','beauty','hair','candle','coaster','cake','favor','figure','pouch','tech','drinkware','perfume'];
+const catOpts=sel=>[...new Set([...BASE,...cache.map(x=>x.category),sel])].filter(Boolean).sort().map(c=>`<option value="${esc(c)}" ${c==sel?'selected':''}>${esc(c[0].toUpperCase()+c.slice(1))}</option>`).join('')+'<option value="__new">+ New category…</option>';
 async function prods(){
   const [{data:p},{data:c}]=await Promise.all([sb.from('products').select('*').order('created_at',{ascending:false}),sb.from('product_costs').select('*')]);
-  cache=p||[];const cost=Object.fromEntries((c||[]).map(x=>[x.product_id,x.cost_price]));
-  const f=`<div class="c"><b>Add a product</b><br><input id="n" placeholder="Name">
-  <input id="k" list="cats" placeholder="Category (pick or type a new one)"><datalist id="cats">${[...new Set(['hamper','bag','charm','perfume','beauty','hair','cake','candle','coaster','figure',...cache.map(x=>x.category)])].map(c=>`<option>${c}</option>`).join('')}</datalist><br>
+  cache=p||[];const CR=Object.fromEntries((c||[]).map(x=>[x.product_id,x])),cost=Object.fromEntries((c||[]).map(x=>[x.product_id,x.cost_price]));
+  const calc=`<details class="c"><summary><b>Pricing calculator</b></summary>Cost Rs <input id="pc1" type="number" placeholder="What you paid"> Packaging/shipping per item Rs <input id="pc2" type="number" value="0"><br>Profit margin you want <input id="pc3" type="number" value="40" style="width:80px"> % Round up to <select id="pc4"><option>1</option><option>10</option><option selected>50</option><option>100</option></select><div id="pco" style="margin-top:8px"><small>Enter a cost to see a suggested price.</small></div></details>`;
+  const f=calc+`<div class="c"><b>Add a product</b><br><input id="n" placeholder="Name">
+  <select id="k" class="ct" data-orig="hamper">${catOpts('hamper')}</select><br>
   <input id="pr" type="number" placeholder="Price"> <input id="co" type="number" placeholder="Cost"> <input id="st" type="number" placeholder="Stock"> <input id="lo" type="number" placeholder="Low at"><br>
-  <input id="se" placeholder="Season (optional)"> <input id="sn" placeholder="Name in your price sheet"><br>Goes live <input id="lf" type="datetime-local"> Retires <input id="lu" type="datetime-local"><br>
+  <input id="se" placeholder="Season (optional)"> <input id="sn" placeholder="Name in your price sheet"><br>
+  <input id="kw" placeholder="Search keywords: bag, purse, tote, handbag" style="width:100%"><br><input id="ox" placeholder="Options, e.g. Colour: Pink, Blue; Size: S, M, L" style="width:100%"><br>
+  <input id="nx" placeholder="Private note (only you see this)" style="width:100%"><br><input id="ln" placeholder="Supplier link, e.g. Temu (only you see this)" style="width:100%"><br>Goes live <input id="lf" type="datetime-local"> Retires <input id="lu" type="datetime-local"><br>
   Photo <input id="im" type="file" accept="image/*"><br>Cutout (transparent PNG) <input id="cu" type="file" accept="image/png"><br>
   <label><input id="ib" type="checkbox" checked> In hamper builder</label> <label><input id="pu" type="checkbox"> Show on the shop</label> <button id="add">Save product</button></div>`;
   $('#m').innerHTML=f+'<input id="pq" placeholder="Search products or category" style="width:100%;margin:8px 0">'+cache.map(x=>{const k=cost[x.id];
-    return `<div class="c ${x.category!='hamper'&&x.stock<=x.low_stock_at?'low':''}" data-n="${esc((x.name+' '+x.category).toLowerCase())}">${x.image_url?`<img src="${esc(x.image_url)}" alt="" style="width:56px;height:56px;object-fit:cover;border-radius:12px;float:left;margin-right:10px">`:''}<b>${esc(x.name)}</b> <small>${x.category}${x.season?' · '+esc(x.season):''}${x.category!='hamper'&&x.stock<=x.low_stock_at?' · LOW STOCK':''}</small><br>
+    return `<div class="c ${x.category!='hamper'&&x.stock<=x.low_stock_at?'low':''}" data-n="${esc((x.name+' '+x.category+' '+(x.keywords||'')).toLowerCase())}">${x.image_url?`<img src="${esc(x.image_url)}" alt="" style="width:56px;height:56px;object-fit:cover;border-radius:12px;float:left;margin-right:10px">`:''}<b>${esc(x.name)}</b> <small>${x.category}${x.season?' · '+esc(x.season):''}${x.category!='hamper'&&x.stock<=x.low_stock_at?' · LOW STOCK':''}</small><br>
     Price <input class="p" type="number" value="${x.price}"> Sale <input class="sp" type="number" value="${x.sale_price??''}"> Cost <input class="co" type="number" value="${k??''}"> Stock <input class="s" type="number" value="${x.stock}"><br>
-    Sheet name <input class="sn" value="${esc(x.sheet_name)}" placeholder="name in price sheet"><br><label><input class="pb" type="checkbox" ${x.published?'checked':''}> live</label> <label><input class="ib" type="checkbox" ${x.in_builder!==false?'checked':''}> in hamper builder</label> <small>${k!=null?'Margin '+R(x.price-k)+' ('+Math.round((x.price-k)/x.price*100)+'%)':'Add a cost to see margin'}</small><br>
+    Sheet name <input class="sn" value="${esc(x.sheet_name)}" placeholder="name in price sheet"> Category <select class="ct" data-orig="${esc(x.category)}">${catOpts(x.category)}</select><br>
+    <input class="kw" placeholder="Search keywords" value="${esc(x.keywords)}" style="width:100%"><br><input class="ox" placeholder="Options: Colour: Pink, Blue; Size: S, M" value="${esc(fmtOpts(x.options))}" style="width:100%"><br>
+    <input class="nx" placeholder="Private note" value="${esc((CR[x.id]||{}).notes)}" style="width:100%"><br><input class="ln" placeholder="Supplier link (private)" value="${esc((CR[x.id]||{}).source_url)}" style="width:100%">${(CR[x.id]||{}).source_url?` <a href="${esc(CR[x.id].source_url)}" target="_blank" rel="noopener">Open link</a>`:''}<br><label><input class="pb" type="checkbox" ${x.published?'checked':''}> live</label> <label><input class="ib" type="checkbox" ${x.in_builder!==false?'checked':''}> in hamper builder</label> <small>${k!=null?'Margin '+R(x.price-k)+' ('+Math.round((x.price-k)/x.price*100)+'%)':'Add a cost to see margin'}</small><br>
     <button data-s="${x.id}">Save</button> <button class="t" data-del="${x.id}">Delete</button> <button class="t" data-ph="${x.id}">Price history</button>${x.category=='hamper'?` <button class="t" data-h="${x.id}">Set contents</button>`:''}</div>`}).join('');
 }
 
@@ -143,15 +167,78 @@ $('#modal').onclick=e=>{
     html2pdf().set({margin:10,filename:`Mochi_Invoice_${cur.ref}.pdf`,image:{type:'jpeg',quality:.96},html2canvas:{scale:2,useCORS:true,scrollY:0},jsPDF:{unit:'mm',format:'a4'}}).from($('#invdoc')).save();
   }
 };
-const T={o:orders,p:prods,r:revs,s:reports,d:details};
+const csvEsc=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+const toCSV=(cols,rows)=>'\ufeff'+[cols.map(csvEsc).join(','),...rows.map(r=>cols.map(c=>csvEsc(r[c])).join(','))].join('\r\n');
+function save(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type||'text/csv;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();a.remove()}
+function parseCSV(t){t=t.replace(/^\ufeff/,'');const out=[];let r=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==','){r.push(f);f=''}else if(c=='\n'||c=='\r'){if(c=='\r'&&t[i+1]=='\n')i++;r.push(f);f='';if(r.some(x=>x!==''))out.push(r);r=[]}else f+=c}r.push(f);if(r.some(x=>x!==''))out.push(r);return out}
+const today=()=>new Date().toISOString().slice(0,10);
+async function dataTab(){
+  $('#m').innerHTML=`<div class="c"><b>Download your data</b><br><small>CSV files open in Excel and Google Sheets.</small><br><button data-ex="p">Products (CSV)</button> <button data-ex="o">Orders (CSV)</button> <button class="t" data-ex="b">Full backup (JSON)</button></div>
+  <div class="c"><b>Import products from Excel</b><br><small>Easiest way: download Products (CSV) above, edit it in Excel, then save as CSV UTF-8 and upload it here. Rows are matched by product name. Existing products are updated, new names are added as hidden products. Only the columns you keep in the file are changed. Photos are not imported.</small><br>
+  Columns: name, category, price, sale_price, cost, stock, low_stock_at, live (yes/no), keywords, options, description, sheet_name, notes, source_url<br><input id="imp" type="file" accept=".csv,text/csv"> <button data-im="1">Import</button><p id="imr"></p></div>
+  <div class="c"><small>Tip: download a full backup now and then (say once a month) and keep it in your Google Drive.</small></div>`;
+}
+const T={o:orders,p:prods,r:revs,s:reports,d:details,x:dataTab};
 
 async function up(f){if(!f)return null;const n=Date.now()+'-'+f.name.replace(/[^\w.]/g,'_');const {error}=await sb.storage.from('product-images').upload(n,f);if(error)throw error;return sb.storage.from('product-images').getPublicUrl(n).data.publicUrl}
 
 $('#tb').onclick=e=>{if(!e.target.dataset.t)return;tab=e.target.dataset.t;[...$('#tb').children].forEach(b=>b.classList.toggle('on',b==e.target));T[tab]()};
-$('#m').onchange=async e=>{if(e.target.dataset.o){await sb.from('orders').update({status:e.target.value}).eq('id',e.target.dataset.o);orders()}};
+$('#m').onchange=async e=>{const t=e.target;
+  if(t.id=='of')applyOF();
+  if(t.id=='mpay')$('#mpa').hidden=t.value!='custom';
+  if(t.dataset.o){await sb.from('orders').update({status:t.value}).eq('id',t.dataset.o);orders()}
+  if(t.classList.contains('ct')&&t.value=='__new'){const n=(prompt('Name for the new category, for example Perfumes')||'').trim().toLowerCase();
+    if(n){t.insertAdjacentHTML('afterbegin',`<option value="${esc(n)}">${esc(n)}</option>`);t.value=n}else t.value=t.dataset.orig}};
 $('#m').onclick=async e=>{
   const d=e.target.dataset,g=i=>$('#'+i).value;
   try{
+    if(d.mi){$('#mr').insertAdjacentHTML('beforeend',rowHTML())}
+    if(d.mrm){const r=e.target.closest('.mi');if(document.querySelectorAll('#mr .mi').length>1)r.remove();else r.querySelectorAll('input').forEach(i=>i.value=i.classList.contains('mq')?1:'')}
+    if(d.mo){
+      const rows=[...document.querySelectorAll('#mr .mi')].map(r=>{const n=r.querySelector('.mnm').value.trim(),p=PL.find(x=>x.name.toLowerCase()==n.toLowerCase());return {product_id:p?p.id:null,name:n,qty:+r.querySelector('.mq').value||1,price:+r.querySelector('.mpr').value}}).filter(x=>x.name);
+      if(!g('mn').trim())return alert('Add the customer name.');
+      if(!rows.length)return alert('Add at least one item.');
+      const items=rows.reduce((a,x)=>a+x.qty*x.price,0),ship=+g('msf')||0,all=items+ship,m=g('mpay');
+      const paid=m=='half'?Math.round(all/2):m=='full'?all:m=='custom'?+g('mpa')||0:0;
+      const {data,error}=await sb.rpc('manual_order',{p_name:g('mn').trim(),p_phone:g('mp').trim(),p_address:g('ma').trim(),p_items:rows,p_paid:paid,p_method:g('mpm'),p_note:g('mnt').trim()||null,p_shipping:ship});
+      if(error)throw error;
+      alert('Order '+data.ref+' created. Total '+R(all)+', paid '+R(paid)+', balance '+R(all-paid)+'.');oq='';ofv='';orders();
+    }
+    if(d.ex){
+      if(d.ex=='b'){const o={exported:new Date().toISOString()};for(const t of ['products','product_costs','boxes','hamper_items','orders','reviews','shop_settings','price_history']){const {data,error}=await sb.from(t).select('*').range(0,9999);o[t]=error?('error: '+error.message):data}save(`mochi-backup-${today()}.json`,JSON.stringify(o,null,1),'application/json');return}
+      if(d.ex=='p'){const [{data:p},{data:c}]=await Promise.all([sb.from('products').select('*').order('name'),sb.from('product_costs').select('*')]);const CR=Object.fromEntries((c||[]).map(x=>[x.product_id,x]));
+        save(`mochi-products-${today()}.csv`,toCSV(['name','category','price','sale_price','cost','stock','low_stock_at','live','keywords','options','description','sheet_name','notes','source_url'],(p||[]).map(x=>({...x,cost:(CR[x.id]||{}).cost_price,live:x.published?'yes':'no',options:fmtOpts(x.options),notes:(CR[x.id]||{}).notes,source_url:(CR[x.id]||{}).source_url}))))}
+      if(d.ex=='o'){const {data}=await sb.from('orders').select('*').order('created_at',{ascending:false}).range(0,9999);
+        save(`mochi-orders-${today()}.csv`,toCSV(['ref','date','customer','phone','email','address','status','items','items_total','discount','delivery','total_due','paid','balance','pay_method','customer_note','note','source','archived'],(data||[]).map(o=>{const c=calc(o);return {ref:o.ref,date:o.created_at.slice(0,10),customer:o.customer_name,phone:o.phone,email:o.email,address:o.address,status:o.status,items:o.items.map(i=>i.qty+'x '+i.name).join('; '),items_total:o.total,discount:o.discount,delivery:o.shipping_fee,total_due:c.tot,paid:c.paid,balance:c.bal,pay_method:o.pay_method,customer_note:o.customer_note,note:o.note,source:o.source,archived:o.archived?'yes':'no'}})))}
+    }
+    if(d.im){
+      const f=$('#imp').files[0];if(!f)return alert('Choose a CSV file first.');
+      const rows=parseCSV(await f.text());if(rows.length<2)return alert('That file has no rows.');
+      const h=rows[0].map(x=>x.trim().toLowerCase()),has=k=>h.includes(k);if(!has('name'))return alert('The first row needs a "name" column.');
+      if(!confirm('Import '+(rows.length-1)+' rows? Matching names will be updated.'))return;
+      const {data:ex}=await sb.from('products').select('id,name');const by=Object.fromEntries((ex||[]).map(x=>[x.name.trim().toLowerCase(),x.id]));
+      let up=0,ad=0,bad=[];
+      for(const row of rows.slice(1)){
+        const r=k=>{const v=row[h.indexOf(k)];return v==null?'':v.trim()};const name=r('name');if(!name)continue;
+        const num=k=>r(k)===''?null:+r(k).replace(/[^\d.\-]/g,'');
+        const pt={};
+        if(has('category')&&r('category'))pt.category=r('category').toLowerCase();
+        if(has('price')&&num('price')!=null)pt.price=num('price');
+        if(has('sale_price'))pt.sale_price=num('sale_price');
+        if(has('stock')&&num('stock')!=null)pt.stock=num('stock');
+        if(has('low_stock_at')&&num('low_stock_at')!=null)pt.low_stock_at=num('low_stock_at');
+        if(has('live'))pt.published=/^(yes|y|true|1|live)$/i.test(r('live'));
+        if(has('keywords'))pt.keywords=r('keywords')||null;
+        if(has('options'))pt.options=parseOpts(r('options'));
+        if(has('description'))pt.description=r('description')||null;
+        if(has('sheet_name'))pt.sheet_name=r('sheet_name')||null;
+        let id=by[name.toLowerCase()];
+        if(id){const {error}=await sb.from('products').update(pt).eq('id',id);if(error){bad.push(name+': '+error.message);continue}up++}
+        else{const {data,error}=await sb.from('products').insert({name,category:'other',price:0,stock:0,published:false,...pt}).select().single();if(error){bad.push(name+': '+error.message);continue}id=data.id;by[name.toLowerCase()]=id;ad++}
+        if(has('cost')||has('notes')||has('source_url')){const cp={product_id:id};if(has('cost'))cp.cost_price=num('cost');if(has('notes'))cp.notes=r('notes')||null;if(has('source_url'))cp.source_url=r('source_url')||null;await sb.from('product_costs').upsert(cp)}
+      }
+      $('#imr').innerHTML=`Done. ${up} updated, ${ad} added.${bad.length?'<br>Problems:<br>'+bad.map(esc).join('<br>'):''}`;
+    }
     if(d.x&&confirm('Cancel this order and put the stock back?')){await sb.rpc('cancel_order',{p_id:d.x});orders()}
     if(d.iv)showInv(d.iv);
     if(d.shs){const u={id:1};SK.forEach(k=>u[k]=$('#sh-'+k).value||null);const {error}=await sb.from('shop_settings').upsert(u);if(error)throw error;SH=u;alert('Saved. These now appear on every invoice.')}
@@ -172,16 +259,16 @@ $('#m').onclick=async e=>{
     if(e.target.id=='add'){
       const {data,error}=await sb.from('products').insert({name:g('n'),category:g('k').trim().toLowerCase(),price:+g('pr'),stock:+g('st')||0,low_stock_at:+g('lo')||3,season:g('se')||null,sheet_name:g('sn')||null,
         live_from:g('lf')?new Date(g('lf')).toISOString():null,live_until:g('lu')?new Date(g('lu')).toISOString():null,published:$('#pu').checked,in_builder:$('#ib').checked,
-        image_url:await up($('#im').files[0]),cutout_url:await up($('#cu').files[0])}).select().single();
+        keywords:g('kw').trim()||null,options:parseOpts(g('ox')),image_url:await up($('#im').files[0]),cutout_url:await up($('#cu').files[0])}).select().single();
       if(error)throw error;
-      if(g('co'))await sb.from('product_costs').insert({product_id:data.id,cost_price:+g('co')});
+      if(g('co')||g('nx')||g('ln'))await sb.from('product_costs').insert({product_id:data.id,cost_price:g('co')?+g('co'):null,notes:g('nx').trim()||null,source_url:g('ln').trim()||null});
       prods();
     }
     if(d.s){
       const c=e.target.closest('.c'),v=k=>c.querySelector(k).value;
-      const {error}=await sb.from('products').update({price:+v('.p'),sale_price:v('.sp')===''?null:+v('.sp'),stock:+v('.s'),published:c.querySelector('.pb').checked,sheet_name:v('.sn').trim()||null,in_builder:c.querySelector('.ib').checked}).eq('id',d.s);
+      const {error}=await sb.from('products').update({price:+v('.p'),sale_price:v('.sp')===''?null:+v('.sp'),stock:+v('.s'),published:c.querySelector('.pb').checked,sheet_name:v('.sn').trim()||null,in_builder:c.querySelector('.ib').checked,category:v('.ct'),keywords:v('.kw').trim()||null,options:parseOpts(v('.ox'))}).eq('id',d.s);
       if(error)throw error;
-      if(v('.co')!=='')await sb.from('product_costs').upsert({product_id:d.s,cost_price:+v('.co')});
+      await sb.from('product_costs').upsert({product_id:d.s,cost_price:v('.co')===''?null:+v('.co'),notes:v('.nx').trim()||null,source_url:v('.ln').trim()||null});
       prods();
     }
     if(d.h){
@@ -201,7 +288,13 @@ $('#m').onclick=async e=>{
   }catch(err){alert(err.message)}
 };
 
-$('#m').oninput=e=>{if(e.target.id=='pq'){const q=e.target.value.toLowerCase();document.querySelectorAll('#m .c[data-n]').forEach(c=>c.hidden=!c.dataset.n.includes(q))}};
+$('#m').oninput=e=>{
+  const t=e.target;
+  if(t.id=='oq')applyOF();
+  if(t.classList.contains('mnm')){const p=PL.find(x=>x.name.toLowerCase()==t.value.trim().toLowerCase());if(p)t.closest('.mi').querySelector('.mpr').value=effp(p)}
+  if(['pc1','pc2','pc3','pc4'].includes(t.id)){const c=(+$('#pc1').value||0)+(+$('#pc2').value||0),m=Math.min(95,Math.max(0,+$('#pc3').value||0)),step=+$('#pc4').value;
+    $('#pco').innerHTML=c>0?(()=>{const raw=c/(1-m/100),pr=Math.ceil(raw/step)*step;return `Suggested price <b>${R(pr)}</b><br><small>Profit ${R(pr-c)} per item, real margin ${Math.round((pr-c)/pr*100)}%</small>`})():'<small>Enter a cost to see a suggested price.</small>'}
+  if(e.target.id=='pq'){const q=e.target.value.toLowerCase();document.querySelectorAll('#m .c[data-n]').forEach(c=>c.hidden=!c.dataset.n.includes(q))}};
 
 async function boot(){
   const {data:{session}}=await sb.auth.getSession();let ok=false;
