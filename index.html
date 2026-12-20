@@ -65,7 +65,7 @@ footer{background:var(--p);color:#fff;padding:32px 0;text-align:center}footer .l
 .bank{background:var(--pk);border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:16px}.bd{background:#fff;border-radius:20px;padding:16px}
 .up{border:2px dashed var(--p);background:#fff;border-radius:20px;padding:16px;text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--p);font-weight:600}
 .err{color:#BA1A1A;font-weight:700}
-.pre{color:var(--p);font-weight:700;font-size:14px;margin:0}.prebox{background:var(--pk);border-radius:16px;padding:10px 14px;color:var(--ink)}
+.shipnote{margin:-4px 0 0;background:var(--lo);border:1px solid var(--pk);border-radius:14px;padding:8px 12px}.pre{color:var(--p);font-weight:700;font-size:14px;margin:0}.prebox{background:var(--pk);border-radius:16px;padding:10px 14px;color:var(--ink)}
 .srch{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}.sbx{flex:1 1 240px;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--pk);border-radius:99px;padding:0 16px}.sbx input{border:0;background:none;outline:0;padding:0;min-height:44px}.sbx:focus-within{outline:2px solid var(--p)}#so{width:auto;flex:0 0 auto;border-radius:99px;padding:0 16px}.opt{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.opt select{min-height:40px;width:auto;flex:1 1 90px;border-radius:99px;padding:0 12px;font-size:14px}
 </style></head><body>
 <header><div class="hd"><a class="logo" href="#top">Mochi &amp; Co.</a>
@@ -95,6 +95,7 @@ footer{background:var(--p);color:#fff;padding:32px 0;text-align:center}footer .l
 <footer><div class="wrap col" style="align-items:center;gap:8px"><span class="logo">Mochi &amp; Co.</span><span style="color:var(--pk)">soft little treats · Sri Lanka</span><div class="row" id="ft" style="justify-content:center;gap:16px"></div></div></footer>
 <aside id="dr" aria-label="Cart"><div class="row sb"><h2>Your cart</h2><button class="x" id="cx" aria-label="Close cart">×</button></div>
 <div class="card" id="cl"></div><p class="mut sm prebox" id="pn" hidden></p><div class="row sb"><b>Total</b><b class="price" id="ct" style="color:var(--p)"></b></div>
+<p class="mut sm shipnote">🚚 Delivery charges are not included. We’ll let you know the delivery charge when your order is being processed.</p>
 <div class="card col" id="f1"><h3>Delivery details</h3>
 <label class="fld">Full name<input id="cn" autocomplete="name"></label><label class="fld">Phone (WhatsApp)<input id="cp" type="tel" autocomplete="tel"></label>
 <label class="fld">Delivery address<textarea id="ca" rows="2"></textarea></label>
@@ -105,5 +106,5 @@ footer{background:var(--p);color:#fff;padding:32px 0;text-align:center}footer .l
 <div class="bank" id="bk" hidden><div class="row sb"><h3>Bank transfer</h3><span class="badge">LKR</span></div><div class="bd" id="bi"></div>
 <label class="up"><span class="ms">upload_file</span><span id="sn">Upload bank transfer slip</span><span class="sm mut">JPG, PNG or PDF</span><input type="file" id="sl" accept="image/*,.pdf" hidden></label><button class="btn" id="pd">I’ve paid</button><p class="err" id="mg2"></p></div>
 </aside>
-<script src="config.js?v=20261220e"></script><script type="module" src="shop.js?v=20261220e"></script>
+<script src="config.js?v=20261220g"></script><script type="module" src="shop.js?v=20261220g"></script>
 </body></html>
